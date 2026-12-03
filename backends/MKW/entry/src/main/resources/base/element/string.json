@@ -1,0 +1,20 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "马力欧赛车 世界 原生运行"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "马力欧赛车 世界"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "马车世界"
+    },
+    {
+      "name": "app_name",
+      "value": "马车世界"
+    }
+  ]
+}

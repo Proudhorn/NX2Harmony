@@ -15,11 +15,13 @@ NX2Harmony 窗口（nx2h/app.py）          命令行：python nx2h.py / nx2h.ex
 nx2h/       scan · doctor · device · bundle · signing · agc · icon · fonts · events · config
                 │
 nx2h/backends/  common.py：HAP、包名和签名的替换、图标、安装、推送
-                totk_v143.py · za_202.py · oot_v131072.py：各游戏的输入和步骤
+                totk_v143.py · za_202.py · oot_v131072.py · mkw_v917504.py · ksa_v327680.py：
+                各游戏的输入和步骤
                 │  一步一步运行后端自己的脚本
                 ▼
 backends/          NativeGames-harmonyos（王国之泪）· LZA（Z-A）· OOT（时之笛）
-用到               固定提交的 totk-android · nxnative（时之笛的着色器工具）
+                   MKW（马力欧赛车世界）· KSA（星之卡比）
+用到               固定提交的 totk-android · nxnative（着色器工具和游戏档案：OOT、MKW、KSA）
                    Docker 容器（Linux 工具）· DevEco Studio（clang、hvigor、hdc）
 ```
 
@@ -50,6 +52,8 @@ backends/          NativeGames-harmonyos（王国之泪）· LZA（Z-A）· OOT�
 | 王国之泪 | 1.4.3（更新 v720896） | `totk_v143` | NativeGames-harmonyos |
 | 时之笛，Switch 2 版 | v131072 | `oot_v131072` | OOT（另需 nxnative） |
 | 宝可梦传说 Z-A，Switch 2 Edition | 2.0.2（更新 v393216） | `za_202` | LZA |
+| 马力欧赛车世界，Switch 2 | 1.8.0（更新 v917504） | `mkw_v917504` | MKW（另需 nxnative） |
+| 星之卡比 新星同盟 | 4.0.0（更新 v327680） | `ksa_v327680` | KSA（另需 nxnative） |
 
 后端按这个顺序找：`nx2h.local.json` 的 `"backends"`（那里记下的位置，只要文件夹还在就用），然后是 `backends\`：仓库自己的，或打包版旁边的；再往后是 0.1.2 以前用的位置：本仓库旁边，或打包版往上几层的文件夹。用一个标志文件判断它在不在（比如 `native-harmonyos/prepare_v143.py`）。预编译库在后端文件夹旁边的 `prebuilt-ohos` 里找。
 
@@ -66,7 +70,7 @@ backends/          NativeGames-harmonyos（王国之泪）· LZA（Z-A）· OOT�
 
 ### 第一步之前
 
-`nx2h build` 选出唯一可构建的游戏（或 `--game` 指定的那个），问它的后端要哪些文件、数据还要不要准备，然后依次检查：文件；后端所在盘的剩余空间（只在还要准备数据时）；`prod.keys`（只在还有步骤要用时）；手机（除非 `--no-install`）；运行后端脚本用的 Python。之后让手机保持亮屏；这个游戏的包名在这台电脑上还没有签名、或签名里没有连着的手机时，先签名（见[包名和签名](#包名和签名)）。
+`nx2h build` 选出唯一可构建的游戏（或 `--game` 指定的那个），问它的后端要哪些文件、数据还要不要准备，然后依次检查：文件；后端所在盘的剩余空间（只在还要准备数据时）；`prod.keys`（只在还有步骤要用时）；手机（除非 `--no-install`；马力欧赛车世界只在 20 GB 内存的手机上测试过，手机内存比它少时提示一句：运行中可能因内存不足闪退，构建照常继续）；运行后端脚本用的 Python。之后让手机保持亮屏；这个游戏的包名在这台电脑上还没有签名、或签名里没有连着的手机时，先签名（见[包名和签名](#包名和签名)）。
 
 ### 各段
 
@@ -96,6 +100,23 @@ backends/          NativeGames-harmonyos（王国之泪）· LZA（Z-A）· OOT�
 | | 第一次安装后：从手机生成着色器种子 | 着色器翻译器（Ampere），然后在电脑上的九步着色器，从抽出全部着色器到打包种子 |
 | | | libopus / libvpx、dav1d（AV1 过场动画） |
 
+| 马力欧赛车世界 | 星之卡比 新星同盟 |
+|---|---|
+| 解开 NUP 的更新部分（同样核对） | 先取系统字体：卡带里没有，缺来源时在耗时的步骤之前就停下 |
+| 核对四个代码模块（build ID、SHA-256） | 读卡带：本体和 4.0.0 更新的程序（要 `prod.keys`） |
+| 改写 `main`、`subsdk0`、`subsdk1`、`sdk` | 核对代码模块 |
+| 运行时表 | 在 `python:3.14` 容器里合并本体和 4.0.0 更新的 RomFS（hactool 在里面从源码编译），按记录的大小和 SHA-256 核对 |
+| 打包 RomFS（约 16 分钟），每个文件都按 NUP 自己的记录核对 | 改写 `main`、`subsdk0`、`sdk` |
+| 系统字体 | 客体库、运行时表和游戏数据 |
+| 客体库，含帧步进补丁 | 着色器翻译器（Z-A 的那个，翻 Switch 1 着色器） |
+| 游戏数据 | SPIRV-Cross |
+| 着色器翻译器（Ampere，带共享内存溢出） | 一次跑完的着色器种子：整份翻译和校验、G-buffer 和整数顶点输入的变体、测试时补翻的 60 个变体、打包 |
+| SPIRV-Cross | libopus / libvpx、dav1d（过场动画） |
+| 一次跑完的着色器种子：拆分、翻译、校验、测试时补翻的 291 个变体、网格内核、打包（约 20 分钟） | |
+| libopus / libvpx、dav1d（AV1 过场动画） | |
+
+马力欧赛车世界和星之卡比都由时之笛后端演变而来（星之卡比经由马力欧赛车世界）。它们的改写不跑等价检查：移植时已对改写出的映像跑过一次（在模拟器里跑几个小时），玩家电脑上改写出的映像哈希必须与后端记录的一致，否则这一步失败；同样的映像不用再查第二遍，NX2Harmony 的构建也就不跑模拟器（后端的 Dockerfile 仍装着它）。两个游戏的着色器种子都在电脑上从头构建，含移植时从手机补翻的变体（只有哈希和答案，不含游戏数据）：马力欧赛车世界 291 个；星之卡比 60 个，另有 G-buffer 和整数顶点输入的变体。构建会核对清单里的每个变体都进了种子；模块和测试时的不是逐字节相同的变体（在另一台电脑上编的翻译器）只计数。星之卡比的种子还按 nxnative 里这个游戏的档案（`dm/games/01007E3006DDA000`）核对全部着色器。每次种子构建用自己的 Docker 卷（`mkw-seed-nx2h`、`ksa-seed-nx2h`），用完就删。
+
 Z-A 的着色器种子来自手机：它的着色器放在只有游戏自带 Oodle 解码器能打开的容器里。第一次安装后，带一个设置启动应用，让它解包全部着色器（约 1 分钟，手机上约 7.5 GB）后自己退出；电脑拉回、在容器里翻译全部着色器（约 1 小时）、推回种子，再带另一个设置启动一次，删掉解包文件。时之笛的 RomFS 是带字典的 zstd，所以着色器在电脑上用 nxnative 的工具抽出和翻译。九步着色器里有一步专门翻译手机测试时补出来的 146 个变体（只有哈希和答案，不含游戏数据）；有了这一步，从头构建的种子在这 146 个变体上和手机上测试过的那份逐字节一致，只缺 182 个运行时不会用到的补翻，另有 4 个旧模块是更新的构建。
 
 **断点续跑。** 产出已经在的步骤报告为“已有，跳过”，不再运行；运行结束却没留下预期产出的步骤会让构建停下。所以停下的构建会从停下的地方接着走，同一个游戏第二次构建只重新打包和安装。后端的 `prepared\` 就是缓存：别的电脑上准备好的数据可以放进去，它覆盖的步骤即使没有 Docker 也会跳过；客体库源码里按绝对路径写着游戏镜像的位置，换了位置会重新生成。
@@ -105,10 +126,12 @@ Z-A 的着色器种子来自手机：它的着色器放在只有游戏自带 Ood
 ### 容器和下载
 
 Linux 工具在 Docker 容器里运行：
-- `nativegames-tools:1`：在这台电脑上用后端的 `tools/docker/d2r.Dockerfile` 建一次（改写代码、客体导出、libvpx）。时之笛在同一个标签下给它加上 spirv-tools 和 glslang。
-- `python:3.14`，来自 Docker Hub（王国之泪的准备、着色器种子、SPIRV-Cross）。
+- `nativegames-tools:1`：在这台电脑上用后端的 `tools/docker/d2r.Dockerfile` 建一次（改写代码、客体导出、libvpx）。时之笛、马力欧赛车世界和星之卡比在同一个标签下给它加上 spirv-tools 和 glslang。
+- `python:3.14`，来自 Docker Hub（王国之泪的准备、星之卡比的 RomFS 合并、着色器种子、SPIRV-Cross）。
 - `mcr.microsoft.com/dotnet/sdk:10.0-noble-aot`（编译着色器翻译器）。
-- 卷 `totk-venv`：放王国之泪解包那一步的 Python 环境。
+- 卷 `totk-venv` 放王国之泪解包那一步的 Python 环境，`nx2h-ksa-venv` 放星之卡比合并那一步的；`nx2h-ksa-xci` 放合并时卡带的副本（4.2 GB），合并完就删；种子用的卷 `mkw-seed-nx2h` 和 `ksa-seed-nx2h` 在种子那一步结束时删掉。
+
+星之卡比的合并要从 GitHub 取 hactool 源码、装几个 Python 包；在这里构建的翻译器（马力欧赛车世界的，以及没从 Z-A 后端复制时星之卡比的）要还原 NuGet 包，和时之笛、Z-A 的一样。
 
 一个镜像总共最多建四次，都不成功构建才停下。`nx2h/mirrors.py` 能对 Docker 镜像仓库、Debian 和 Ubuntu 软件源、Python 包索引和 NuGet 源测速，用最快的；在全新电脑上实测之前它是关着的（`ENABLED = False`）。关着时什么都不测：发布的镜像由 docker 自己拉，不给 pip 和 NuGet 指定任何源；四次建镜像里，前两次用 Dockerfile 自己的 Debian 源，第三、四次换用清华和中科大的 Debian 镜像站（`LEGACY_APT`）。
 
@@ -170,7 +193,7 @@ NX2Harmony 多了三种，nxnative 的前端可以忽略：
 - **安装：** 先停掉正在运行的应用，再用 `hdc install -r` 装签名的 HAP。
 - **标记为游戏：** 告诉系统的游戏服务（系统能力 66006）把这个包当游戏，于是它得到系统的游戏策略，其中包括让 GPU 保持高频。手机没确认时只记一行提示，构建照常继续。
 - **文件夹：** hdc 不能在应用的存储空间里建文件夹，shell 也不一定能建游戏要的每一个。所以先不带游戏页启动一次应用（`aa start ... --ps command start`）：它的运行时会建好游戏的文件夹，构建等到第一个文件夹出现为止。其余文件夹用手机 shell 的 `mkdir -p` 建；因为文件夹不在而发送失败时，再启动一次运行时，然后重发。
-- **推送：** 推的文件和后端自己的推送脚本相同（`push_v143.ps1`、`push_za.ps1`、`push_oot.ps1`），位置也相同：运行时表、RomFS 镜像和索引、字体、着色器种子，王国之泪还有补丁文件（每个文件夹先推 `romfs-patches*/manifest.tsv`，应用按它建补丁的子文件夹）。发送前，每个文件和手机上的那份比较：大小相同、SHA-256 相同，16 MiB 以内比整个文件，更大的比均匀分布的 16 段、每段 1 MiB。只发送不同或缺少的文件（`hdc file send -b <包名>`）；大文件边发边按字节报告进度。最后汇总发了几个、跳过几个。
+- **推送：** 推的文件和后端自己的推送脚本相同（`push_v143.ps1`、`push_za.ps1`、`push_oot.ps1`、`push_ksa.ps1`；马力欧赛车世界没有自己的推送脚本，文件推到它的应用读取的位置 `game-mkw/` 和 `android/shaders/mkw917504/`），位置也相同：运行时表、RomFS 镜像和索引、字体、着色器种子，王国之泪还有补丁文件（每个文件夹先推 `romfs-patches*/manifest.tsv`，应用按它建补丁的子文件夹）。发送前，每个文件和手机上的那份比较：大小相同、SHA-256 相同，16 MiB 以内比整个文件，更大的比均匀分布的 16 段、每段 1 MiB。只发送不同或缺少的文件（`hdc file send -b <包名>`）；大文件边发边按字节报告进度。最后汇总发了几个、跳过几个。
 - **亮屏：** 从签名到游戏打开，手机的息屏时间被改成约 5 分钟，每 20 秒续一次（`power-shell`）；结束后恢复手机自己的设置，出错时也一样。窗口中途停止构建时，由窗口自己恢复（靠 `awake` 事件）。
 - **用哪台手机：** hdc 来自正在用的 DevEco Studio（SDK 最新的那个）。正在用的 hdc 服务看不到手机时，会问这台电脑上运行着的其他 hdc 服务（DevEco Studio 可能开着自己的），看得到手机的那个会被记住。
 - **启动：** `aa start -b <包名> -a EntryAbility` 打开游戏。
@@ -179,13 +202,13 @@ NX2Harmony 多了三种，nxnative 的前端可以忽略：
 
 **图标**（`nx2h/icon.py`）：先从玩家自己的文件里取。XCI、NSP、NSZ 的 control 数据里有图标，由 `nx2h/vendor/switchfs` 里的读取代码（取自 totk-android，MIT）用 `prod.keys` 在软件进程内解密；NUP 的 meta 块里可能有一个，不加密。文件里没有图标的游戏，按 title ID 联网查 eShop 图标（`fetch_online`）：先查图片服务 tinfoil.media，查不到再用社区 titledb 列表里指向任天堂 CDN 官方图标的链接，少数 Switch 2 游戏用任天堂官网上的图。扫描游戏库时自动进行（`extract_later`），构建时也会再查一次，「从网上取图标」按钮也能触发。发出去的只有 title ID：titledb 列表是整份下载后在电脑上查的，只留一个小索引 `work\titledb-index.json`。图标存在 `work\icons`；项目和软件包里都不带游戏图片。打 HAP 时，后端的图标图片（`app.json5` 和 `module.json5` 引用的那些、分层图标的前后两层、外壳自己的游戏图）先挪到 `prepared/nx2h-stage/app_icon`，这次构建换成游戏图标，打完立刻换回。
 
-**字体**（`nx2h/fonts.py`）：每个游戏都向主机要 6 个共享字体（BFTTF）。卡带镜像（`.xci`）的系统更新里带着；NUP、eShop 版和 `.xcz` 不用来取字体。软件用玩家的 `prod.keys`，从游戏库里玩家自己的一张 `.xci` 卡带镜像（不必是这个游戏的），或玩家从自己主机导出并解开的固件（放在 `prod.keys` 附近，或在 `nx2h.local.json` 里写成 `"firmware"`）里读一次，校验（NCA 文件系统头、6 级哈希、每个字体的文件头）后存在 `work\shared-fonts`，所有游戏共用。
+**字体**（`nx2h/fonts.py`）：每个游戏都向主机要 6 个共享字体（BFTTF）。卡带镜像（`.xci`）的系统更新里带着（星之卡比的卡带除外，它的更新分区是空的，所以这个游戏总要别的来源）；NUP、eShop 版和 `.xcz` 不用来取字体。软件用玩家的 `prod.keys`，从游戏库里玩家自己的一张 `.xci` 卡带镜像（不必是这个游戏的），或玩家从自己主机导出并解开的固件（放在 `prod.keys` 附近，或在 `nx2h.local.json` 里写成 `"firmware"`）里读一次，校验（NCA 文件系统头、6 级哈希、每个字体的文件头）后存在 `work\shared-fonts`，所有游戏共用。
 
 ## 完整包
 
 `python packaging/full_bundle.py --out <文件夹> [--zip]` 生成一个文件夹，在全新电脑上只要再有玩家自己的游戏文件、密钥、DevEco Studio 和手机就能用：
 - 打包好的软件（`dist\NX2Harmony`，先运行 `packaging/build.py`），`data\` 是空的，旁边放一份 `THIRD_PARTY_NOTICES.md`；
-- `backends\` 里：本仓库当前提交里的 `backends/`（`git archive`：各后端的源码；`prebuilt-ohos\` 里预编译的 libopus 和 libvpx 及其许可；它的 `README.md` 和 `backends/SOURCES.tsv`），并用 `backends/NX2HARMONY-COMMIT.txt` 记下这个提交；固定提交的完整 totk-android，带一个标志文件（`totk-android/NX2HARMONY-UPSTREAM.txt`，写着它的地址和提交），`upstream.py` 把它当作固定提交的检出，不需要再克隆；时之笛要用的那部分 nxnative，在 `backends/SOURCES.tsv` 固定的提交（`nxnative/NX2HARMONY-COMMIT.txt`）。所有 `.sh` 都以 LF 换行放进去（它们在 Linux 容器里运行）。
+- `backends\` 里：本仓库当前提交里的 `backends/`（`git archive`：各后端的源码；`prebuilt-ohos\` 里预编译的 libopus 和 libvpx 及其许可；它的 `README.md` 和 `backends/SOURCES.tsv`），并用 `backends/NX2HARMONY-COMMIT.txt` 记下这个提交；固定提交的完整 totk-android，带一个标志文件（`totk-android/NX2HARMONY-UPSTREAM.txt`，写着它的地址和提交），`upstream.py` 把它当作固定提交的检出，不需要再克隆；时之笛、马力欧赛车世界和星之卡比要用的那部分 nxnative（它的着色器工具、Ampere 版 Ryujinx 和这三个游戏的档案），在 `backends/SOURCES.tsv` 固定的提交（`nxnative/NX2HARMONY-COMMIT.txt`）。所有 `.sh` 都以 LF 换行放进去（它们在 Linux 容器里运行）。
 
 从不放进去的：`prepared\` 或 `artifacts\` 下的任何东西（游戏材料、构建出的包）、构建输出和缓存、签名配置（工程根目录的 `build-profile.json5`）、本机设置（`local.ohos.env` / `.ps1` 及其副本、`local.properties`）、密钥、证书和 Profile、游戏文件、应用资源以外的图片、备份副本。`packaging/backend_import.py` 导入时就不让这些进 `backends/`，打包时再按提交里的文件查一遍。后端里留作默认值、在某台电脑上生成的包名会换成 `nx2h.u000000.<简称>`。
 

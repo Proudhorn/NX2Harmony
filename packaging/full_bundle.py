@@ -12,7 +12,7 @@ NX2HARMONY-COMMIT.txt naming that commit; the Android port every backend builds 
 vendor/ryujinx MIT too, each with its licence), at the backends' native-harmonyos/UPSTREAM_PIN, as committed (git
 archive without line-ending conversion: LF) in backends/totk-android with NX2HARMONY-UPSTREAM.txt "<url> <commit>",
 which upstream.py takes for the checkout at the pin (no git, no clone on the new PC); the part of nxnative (MIT) that
-the Ocarina of Time backend runs, at the commit backends/SOURCES.tsv pins, in backends/nxnative; the prebuilt
+the Ocarina of Time, Mario Kart World and Kirby Star Allies backends run, at the commit backends/SOURCES.tsv pins, in backends/nxnative; the prebuilt
 third-party libraries (libopus, libvpx, with their licences) in backends/prebuilt-ohos, so no PC builds them. Every
 *.sh in backends/ goes in with LF line ends (they run in Linux containers). What never goes in (_allowed, checked on
 the committed files too): anything under prepared/ or artifacts/ (game material, built packages), build outputs and
@@ -71,10 +71,12 @@ NEUTRAL_BUNDLE = b"nx2h.u000000."
 PICTURES_OK = REPO / "packaging" / "bundle_pictures.tsv"
 SOURCE_FILES = {"LICENSE", "THIRD_PARTY_NOTICES.md", ".gitignore", "hvigorfile.ts", "build-profile.template.json5",
                 "code-linter.json5", "oh-package.json5", "oh-package-lock.json5"}
-# nxnative (seedds/nxnative, MIT): what the Ocarina of Time backend runs (shader_split.py and what it imports, the mesh
-# stage, the Ampere Ryujinx the translator is built from, the game's profile)
+# nxnative (seedds/nxnative, MIT): what the Ocarina of Time, Mario Kart World and Kirby Star Allies backends run
+# (shader_split.py and what it imports, the mesh stage, the Ampere Ryujinx the translator is built from, the games'
+# profiles: Kirby's shader seed checks its shader map and facts against nxnative's)
 NXNATIVE_PARTS = ["LICENSE", "README.md", "dm/gfx/tools", "dm/tools", "dm/games/game.py", "dm/games/profile_guess.py",
-                  "dm/games/settings.py", "dm/games/0400486024DEC000", "dm/third_party/ryujinx",
+                  "dm/games/settings.py", "dm/games/0400486024DEC000", "dm/games/0400C3F00006E000",
+                  "dm/games/01007E3006DDA000", "dm/third_party/ryujinx",
                   "dm/gfx/nvn/dmsh_abi.h"]   # dmsh_abi.py (imported by dmsh_meshstage.py) reads it
 # nxnative's prebuilt translator and SPIRV-Cross (.NET and native binaries without licence texts for what they bundle):
 # the Ocarina of Time backend builds its own (xlate/prepare_xlate_ns2.py, SPIRV-Cross in a container) and never runs them

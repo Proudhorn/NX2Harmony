@@ -1,0 +1,18 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+// Interleaved layout: a thread's k-th word at k x 64 + thread (word k of every thread side by side), dynamic k.
+#include "common.glsl"
+void main() {
+    spill_begin();
+    uint t = gl_LocalInvocationID.x, g = gid();
+    if (g >= c0.p.x) return;
+    uint n = min(c0.p.y, SLOT);
+    for (uint k = 0u; k < n; k++) SM(k * 64u + t) = hash(g + k * 131u) + inp(k * 3u + g);
+    uint acc = c0.p.z ^ g;
+    for (uint k = 0u; k < n; k++) {
+        uint j = (inp(g + k * 5u) >> 3) % n;
+        acc = (acc << 5 | acc >> 27) + SM(j * 64u + t);
+        SM(j * 64u + t) = acc;
+    }
+    o.w[g * 4u] = acc; o.w[g * 4u + 1u] = SM(t); o.w[g * 4u + 2u] = SM((n - 1u) * 64u + t); o.w[g * 4u + 3u] = n;
+}

@@ -8,7 +8,7 @@
 Without --rev an import takes a git project's HEAD; --save-patch and --check take the commit backends/SOURCES.tsv
 records (what was imported), and refuse a working folder that is no longer the recorded snapshot.
 
-<backend> is a games.tsv backend name (totk_v143, za_202, oot_v131072); its copy here is backends/<folder>, the folder
+<backend> is a games.tsv backend name (totk_v143, za_202, oot_v131072, mkw_v917504, ksa_v327680); its copy here is backends/<folder>, the folder
 nx2h/backends MARKERS names. Game work belongs to the backend's own project; NX2Harmony only takes its results in,
 with NX2's own changes kept in backends/patches/<folder>.patch for that project to take over. The patches stay on
 the maintainer's PC (ignored by git): they quote the project's original lines, which can name the PC they were
@@ -18,7 +18,7 @@ The project's files: what a git project holds at --rev (HEAD when not given, nev
 folders and root files of a working folder (packaging/full_bundle.py SOURCE_DIRS / SOURCE_FILES); without what the full
 package never carries (full_bundle._allowed: game material, build output, machine settings, signing, backups) and
 without the standalone project's own AI-install instructions and hooks (SKIP: NX2Harmony's are the ones that apply
-here). Text files are taken with LF line ends and a bundle name made on some PC (nx2h.u<6>.<slug>) becomes
+here) and without its development records (DEV_ONLY: notes, reviews, device probes). Text files are taken with LF line ends and a bundle name made on some PC (nx2h.u<6>.<slug>) becomes
 nx2h.u000000.<slug>.
 
 Import: those files with the patch applied (git apply), checked as the full package is (full_bundle._private: the
@@ -67,6 +67,14 @@ SOURCES_HEADER = ("# Where each folder of backends/ comes from (packaging/backen
                   "folder\tbackend\torigin\trevision\timported\tpatch\n")
 # the standalone project's own AI-install instructions, hooks and CI: in this repository NX2Harmony's apply
 SKIP = (".claude/", ".githooks/", ".github/", "AGENTS.md")
+# a project's development records and one-off diagnostics, per backends/ folder: notes, reviews and device probes
+# that name the PC and phone they were made with and take no part in building the game (the project keeps them)
+DEV_ONLY = {
+    "MKW": ("docs/", "native-harmonyos/mkw/review/", "native-harmonyos/mkw/design-scripts/",
+            "native-harmonyos/mkw/flicker/"),
+    "KSA": ("docs/", "native-harmonyos/mkw/review/", "native-harmonyos/mkw/design-scripts/",
+            "native-harmonyos/mkw/flicker/"),
+}
 GIT = ["git", "-c", "core.autocrlf=false", "-c", "core.safecrlf=false", "-c", "core.quotepath=false",
        "-c", "diff.noprefix=false", "-c", "diff.mnemonicPrefix=false"]
 
@@ -75,8 +83,8 @@ def _picture(rel: str) -> bool:
     return any(fnmatch.fnmatch(PurePosixPath(rel).name.lower(), pat) for pat in fb.PICTURES)
 
 
-def _taken(rel: str) -> bool:
-    return fb._allowed(Path(rel)) and not any(rel == s or rel.startswith(s) for s in SKIP)
+def _taken(rel: str, folder: str = "") -> bool:
+    return fb._allowed(Path(rel)) and not any(rel == s or rel.startswith(s) for s in SKIP + DEV_ONLY.get(folder, ()))
 
 
 def _normal(data: bytes) -> bytes:
@@ -101,9 +109,9 @@ def folder_of(backend: str) -> str:
     return MARKERS[backend][1]
 
 
-def project_files(project: Path, rev: str = "") -> tuple:
+def project_files(project: Path, rev: str = "", folder: str = "") -> tuple:
     """(files, origin, revision): the project's files (path -> bytes, normalised), where it is published and which
-    revision they are."""
+    revision they are; without the development records DEV_ONLY names for backends/<folder>."""
     if (project / ".git").exists() or rev:
         rev = _run(GIT + ["-C", str(project), "rev-parse", "--verify", (rev or "HEAD") + "^{commit}"]).decode().strip()
         odd = [ln.split("\t", 1)[-1] for ln in _run(GIT + ["-C", str(project), "ls-tree", "-r", rev]).decode(
@@ -117,7 +125,7 @@ def project_files(project: Path, rev: str = "") -> tuple:
             for m in tf:
                 if m.isfile():
                     rel = "/".join(fb._safe_parts(m.name))
-                    if _taken(rel):
+                    if _taken(rel, folder):
                         files[rel] = _normal(tf.extractfile(m).read())
                 elif not m.isdir() and m.name != "pax_global_header":
                     sys.exit(f"refusing: {m.name} at {rev[:12]} is not a plain file")
@@ -127,7 +135,7 @@ def project_files(project: Path, rev: str = "") -> tuple:
         name = re.sub(r"\.git$", "", url.rstrip("/").replace("\\", "/").rsplit("/", 1)[-1]) if url else project.name
         return files, f"{name} (git project)", rev
     files = {rel.as_posix(): _normal((project / rel).read_bytes()) for rel in fb._files(project)}
-    files = {rel: data for rel, data in files.items() if _taken(rel)}
+    files = {rel: data for rel, data in files.items() if _taken(rel, folder)}
     digest = hashlib.sha256()
     for rel in sorted(files):
         digest.update(rel.encode("utf-8") + b"\0" + hashlib.sha256(files[rel]).digest())
@@ -361,7 +369,7 @@ def main(argv=None) -> int:
     rev = a.rev
     if not rev and (a.save_patch or a.check) and row and re.fullmatch(r"[0-9a-f]{40}", row[3]):
         rev = row[3]   # the patch is against what was imported, not wherever the project is now
-    files, origin, revision = project_files(project, rev)
+    files, origin, revision = project_files(project, rev, folder)
     if (a.save_patch or a.check) and row and row[3].startswith("snapshot-") and revision != row[3]:
         sys.exit(f"refusing: {project} is no longer the snapshot backends/{folder} was imported from ({row[3]}, now "
                  f"{revision}): commit your backends/ changes first, import the project (that carries NX2's patch "

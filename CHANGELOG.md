@@ -4,6 +4,18 @@
 
 版本号格式：主版本.次版本.修订。每个版本注明它能构建的游戏版本（见 `games.tsv`）。
 
+## 0.2.0 · 2026-12-03 · 新增马力欧赛车世界和星之卡比 新星同盟
+
+- **能一键构建的游戏多了两个，都是“优化中”**：
+  - **马力欧赛车世界 1.8.0**（Switch 2，`0400C3F00006E000`，更新 v917504；后端 `mkw_v917504`，文件夹 `backends/MKW`）：用含 1.8.0 更新的 Switch 2 版 NUP，只含更新的 NUP 即可；`prod.keys` 只用来取系统字体（从你自己的一张游戏卡带镜像或你主机导出的固件取）。只在 20 GB 内存的手机（SGU-AL10）上测试过，比赛中约 27 帧。任何手机都能装：手机内存比测试机少时，构建在签名前提示一句“运行中可能因内存不足闪退”，然后照常构建和安装。
+  - **星之卡比 新星同盟 4.0.0**（`01007E3006DDA000`，更新 v327680；后端 `ksa_v327680`，文件夹 `backends/KSA`）：用含本体和 4.0.0 更新的 1G+1U 卡带镜像（`.xci`，文件名里要有 `[01007E3006DDA000]`）加 `prod.keys`。这张卡带不带系统字体，要从你自己的另一张游戏卡带镜像或你主机导出的固件取；这一步放在最前面，缺来源时在耗时的步骤之前就停下。卡带的本体和更新在电脑上的容器里合并（hactool 从 GitHub 上的源码编译）。关卡里稳定 30 帧（菜单里 60 帧）。`.xcz` 和 eShop 版 `.nsp` / `.nsz` 还不支持。
+- **改写不在玩家电脑上重跑等价检查**：两个游戏改写出的映像哈希必须与移植时记录的一致才往下走；移植时已对这些映像跑过一次模拟器等价检查，同样的映像不再重跑，NX2Harmony 的构建也不用 unicorn（两个后端的 Dockerfile 仍装着它）。
+- **着色器种子在电脑上从头构建**，含移植时从手机补翻的变体：马力欧赛车世界 291 个；星之卡比 60 个，另有 G-buffer 和整数顶点输入的变体。构建会核对清单里的每个变体都进了种子。每次种子构建用自己的 Docker 卷（`mkw-seed-nx2h`、`ksa-seed-nx2h`），用完就删。
+- **空间**：后端所在盘第一次构建马力欧赛车世界约要 60 GB 空闲，星之卡比约 35 GB；手机上马力欧赛车世界约占 31 GB，星之卡比约 5 GB。
+- **nxnative 和 zstd**：马力欧赛车世界和星之卡比也要用 nxnative（马力欧赛车世界用它的着色器工具；星之卡比的种子按它对这个游戏的档案核对全部着色器）。完整包里的 nxnative 多带了这两个游戏的档案（`dm/games/0400C3F00006E000`、`dm/games/01007E3006DDA000`）。构建马力欧赛车世界还要 zstd，“环境”页能装。
+- **后端导入**：`packaging/backend_import.py` 不导入这两个工程的开发记录（`docs/`，以及 `native-harmonyos/mkw/` 下的 `review/`、`design-scripts/`、`flicker/`）：它们记着做它们的电脑和手机，也不参与构建，留在各自的游戏工程里。
+- 安装说明、工作原理、AI 安装说明、README、`backends/README.md` 和 `THIRD_PARTY_NOTICES.md` 加上了这两个游戏：需要的文件和文件名、磁盘和手机空间、`--game` 的 title ID，以及它们的报错。
+
 ## 0.1.4 · 2026-11-19 · 一键安装 WSL 2，Docker Desktop 装好后接着启动
 
 - **“环境”页新增「WSL 2（Docker Desktop 要用）」**：Docker Desktop 没在运行时才检查。没有 WSL 时 Docker Desktop 起不来（“WSL not installed”），Windows 11 24H2 自带的 wsl.exe 只会弹“按任意键安装”。检查读注册表和系统信息，不运行 wsl.exe；一键安装弹一次管理员确认，运行 `wsl --install --no-distribution`（太旧的用 `wsl --update`）。装完要重启电脑：这一项不算失败，进度里标“等重启电脑”，软件关掉再打开也记得，直到电脑重启过。
@@ -46,6 +58,18 @@
 ## English
 
 Versions are major.minor.patch. Each names the game versions it can build (see `games.tsv`).
+
+### 0.2.0 · 2026-12-03 · Mario Kart World and Kirby Star Allies
+
+- **Two more games build in one click, both Being optimized**:
+  - **Mario Kart World 1.8.0** (Switch 2, `0400C3F00006E000`, update v917504; backend `mkw_v917504`, folder `backends/MKW`): from the Switch 2 version's NUP holding the 1.8.0 update, and a NUP holding only the update is enough; `prod.keys` only for the system fonts (from one of your own game card images or firmware dumped from your own console). Tested only on a phone with 20 GB of memory (SGU-AL10), about 27 fps in races. Any phone can install it: on a phone with less memory than the tested one the build says before signing that the game may close itself while running when memory runs short, then builds and installs as usual.
+  - **Kirby Star Allies 4.0.0** (`01007E3006DDA000`, update v327680; backend `ksa_v327680`, folder `backends/KSA`): from the 1G+1U card image holding the base game and the 4.0.0 update (`.xci`, with `[01007E3006DDA000]` in its file name) and `prod.keys`. This card carries no system fonts: they come from another of your own game card images or from firmware dumped from your own console, and that step runs first, so a missing source stops the build before the long steps. The card's base game and update are merged on the PC in a container (hactool built from its source on GitHub). A steady 30 fps in stages (60 in the menus). An `.xcz` and the eShop `.nsp` / `.nsz` are not supported yet.
+- **No equivalence check of the rewrite on the player's PC**: both games' rewritten images must match the hashes the ports recorded before the build goes on; the ports ran the emulator equivalence check on those very images once, so it is not run again, and NX2Harmony's builds do not use unicorn (the two backends' Dockerfiles still install it).
+- **Shader seeds built on the PC from nothing**, with the variants the ports filled from the phone in testing: 291 for Mario Kart World; for Kirby Star Allies 60, plus the G-buffer and integer vertex-input variants. The build checks that every listed variant is in the seed. Each seed run works on a Docker volume of its own (`mkw-seed-nx2h`, `ksa-seed-nx2h`), removed at the end.
+- **Space**: a first build needs about 60 GB free on the backend's drive for Mario Kart World and about 35 GB for Kirby Star Allies; on the phone Mario Kart World takes about 31 GB and Kirby Star Allies about 5 GB.
+- **nxnative and zstd**: Mario Kart World and Kirby Star Allies use nxnative too (Mario Kart World its shader tools; Kirby Star Allies' seed checks every shader against its profile of the game). The full package's nxnative carries these two games' profiles as well (`dm/games/0400C3F00006E000`, `dm/games/01007E3006DDA000`). Mario Kart World also needs zstd, which the Environment page installs.
+- **Backend import**: `packaging/backend_import.py` leaves out the two projects' development records (`docs/`, and `review/`, `design-scripts/` and `flicker/` under `native-harmonyos/mkw/`): they name the PC and phone they were made with and take no part in a build, so they stay in the game projects.
+- The install guides, how it works, the AI install skill, the README, `backends/README.md` and `THIRD_PARTY_NOTICES.md` cover the two games: the files and file names they take, disk and phone space, their `--game` title IDs and their error messages.
 
 ### 0.1.4 · 2026-11-19 · one-click WSL 2, and Docker Desktop started once installed
 

@@ -1,0 +1,20 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "星之卡比 新星同盟 原生运行"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "星之卡比 新星同盟"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "星之卡比 新星同盟"
+    },
+    {
+      "name": "app_name",
+      "value": "星之卡比 新星同盟"
+    }
+  ]
+}

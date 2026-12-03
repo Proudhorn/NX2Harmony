@@ -1,0 +1,8 @@
+#version 450
+// G6 (t_mesh_fb_gpu.c): a mesh draw's kernel as far as the feedback goes. It reads the launch count the indirect record
+// copy left in its control block's MESH_C_TDISP word and writes what it "ran" into MESH_C_DISP (vk_draw.c's enum: words
+// 4 and 8 of 20), as the task kernel counts the mesh launches there.
+layout(local_size_x = 1) in;
+layout(std430, set = 0, binding = 0) buffer C { uint w[]; } c;
+layout(push_constant) uniform PC { uint base, disp, pad0, pad1; } pc;
+void main() { c.w[pc.base + 8u] = pc.disp ^ (c.w[pc.base + 4u] << 16); }

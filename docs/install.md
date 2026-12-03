@@ -16,7 +16,7 @@ Before you start:
 
 **A PC** with Windows 10 or 11, 64-bit (x64). Run the program from a local disk: from a network share or a mapped network drive, cmd.exe, CMake and ohpm fail or hang. The program's Environment (环境) page checks this.
 
-**Free disk space** on the drive that holds the game backends ([Where things are](#where-things-are)): about 80 GB for Tears of the Kingdom or Pokémon Legends: Z-A, about 70 GB for Ocarina of Time, while that game's data is still to be prepared; 5 GB once it is. Docker Desktop keeps its images in a disk image of its own, on top of that.
+**Free disk space** on the drive that holds the game backends ([Where things are](#where-things-are)): about 80 GB for Tears of the Kingdom or Pokémon Legends: Z-A, about 70 GB for Ocarina of Time, about 60 GB for Mario Kart World and about 35 GB for Kirby Star Allies, while that game's data is still to be prepared; 5 GB once it is. Docker Desktop keeps its images in a disk image of its own, on top of that.
 
 **A HarmonyOS phone** and a USB data cable ([Set up the phone](#set-up-the-phone)).
 
@@ -29,18 +29,20 @@ Before you start:
 | The Legend of Zelda: Tears of the Kingdom (`0100F2C0115B6000`) | 1.4.3 | Verified (已验证) | The base game: the card `.xci` (1.0.0, or a card that already carries 1.2.1), the eShop `.nsp` / `.nsz`, or an `.xcz`; NSZ and XCZ are decompressed inside the build. The 1.4.3 update as `.nsz` only (an `.nsp` you dumped yourself can be compressed to `.nsz` with the nsz tool first). `prod.keys`. |
 | The Legend of Zelda: Ocarina of Time, Nintendo Switch 2 version (`0400486024DEC000`) | v131072 | Being optimized (优化中) | The game's `.nup` that holds the v131072 update. `prod.keys`, for the system fonts. |
 | Pokémon Legends: Z-A, Nintendo Switch 2 Edition (`0100F43008C44000`) | 2.0.2 | Being optimized (优化中) | The game's `.nup` that holds the 2.0.2 update (v393216). `prod.keys`, for the system fonts. |
+| Mario Kart World, Nintendo Switch 2 (`0400C3F00006E000`) | 1.8.0 | Being optimized (优化中) | The game's `.nup` that holds the 1.8.0 update (v917504); one that holds only the update is enough. `prod.keys`, for the system fonts. Tested only on a phone with 20 GB of memory ([Set up the phone](#set-up-the-phone)). |
+| Kirby Star Allies (`01007E3006DDA000`) | 4.0.0 | Being optimized (优化中) | The game card image `.xci` that holds the base game and the 4.0.0 update (v327680), a 1G+1U card; not yet as `.xcz` or as the eShop `.nsp` / `.nsz`. `prod.keys`, needed to read the card itself. The system fonts from another source (below). |
 
 Verified: played through on a phone. Being optimized: it builds and plays, but the frame rate and a few pictures are still being tuned. The full table is [games.tsv](../games.tsv). Other versions and games, and a version marked Being adapted (适配中), are recognized and shown, but not built.
 
-**File names.** The program finds games without keys, from the files' own headers, with two exceptions that it reads from the file name: a card image (`.xci` / `.xcz`) needs its title ID in brackets, such as `[0100F2C0115B6000]`, and an `.nsp` / `.nsz` gives its version as `[v…]`, so the 1.4.3 update must carry `[v720896]`. A `.nup` lists its contents itself.
+**File names.** The program finds games without keys, from the files' own headers, with two exceptions that it reads from the file name: a card image (`.xci` / `.xcz`) needs its title ID in brackets, such as `[0100F2C0115B6000]` (Kirby Star Allies' card: `[01007E3006DDA000]`; a `[v327680]` tag may be there too, but the build checks the programs on the card itself), and an `.nsp` / `.nsz` gives its version as `[v…]`, so the 1.4.3 update must carry `[v720896]`. A `.nup` lists its contents itself.
 
 **`prod.keys`**, dumped from your own console. Put it in `%USERPROFILE%\.switch\prod.keys`, where it is found by itself, or choose its folder in the program (`-k` on the command line). The program never copies it and never shows its contents; only the steps that decrypt your files read it.
 
-**System fonts.** Every game asks the console for its shared fonts. A card image carries them; an eShop package and a NUP do not. They are read once, with your `prod.keys`, from either:
+**System fonts.** Every game asks the console for its shared fonts. A card image carries them, except Kirby Star Allies' card (its update partition is empty); an eShop package and a NUP do not. They are read once, with your `prod.keys`, from either:
 - one of your own game card images (`.xci`, not necessarily of this game) in the game folder, or
 - the firmware dumped from your own console, unpacked (a folder of `.nca` files), inside or next to the folder that holds `prod.keys`, or named as `"firmware"` in `nx2h.local.json`.
 
-Once read they are kept for every game. With a Tears of the Kingdom `.xci` as the base, nothing more is needed; an `.xcz` base, like an eShop one, needs one of the two.
+Once read they are kept for every game. With a Tears of the Kingdom `.xci` as the base, nothing more is needed; an `.xcz` base, like an eShop one, needs one of the two. So does Kirby Star Allies: there the card image has to be another game's, or the fonts were already read for another game.
 
 ## Set up the PC
 
@@ -55,7 +57,7 @@ What is installed for you, when it is missing:
 | Python 3.9 or newer | always: it runs the backends' scripts (the packed program carries a Python only for itself) | `winget install -e --id Python.Python.3.12 --source winget` |
 | WSL 2 | Docker Desktop runs in WSL 2; checked only while Docker Desktop is not running | `wsl --install --no-distribution` as administrator (the one-click install brings up Windows' prompt: answer Yes; it downloads from the Microsoft Store or GitHub). **Restart Windows** afterwards: until then the Docker Desktop row says to restart first, and the one-click install's progress marks it 等重启电脑 (wait for a restart) |
 | Docker Desktop, running | always: the Linux tools run in containers | `winget install -e --id Docker.DockerDesktop --source winget`; the one-click install then starts it and waits up to 5 minutes. Its first start asks you to accept its service agreement (Accept) in its window; signing in can be skipped. Installed but not running, the row says **可自动启动** (can start it) and the one-click install only starts it |
-| zstd | Ocarina of Time (its shader list) | `winget install -e --id Meta.Zstandard --source winget` |
+| zstd | Ocarina of Time and Mario Kart World (their shader lists) | `winget install -e --id Meta.Zstandard --source winget` |
 | PowerShell 7 | only to build libopus when no prebuilt one is there (`backends\prebuilt-ohos` brings one, in a checkout and in the full package) | `winget install -e --id Microsoft.PowerShell --source winget` |
 | Git | only for a source checkout whose reference project totk-android must be cloned | `winget install -e --id Git.Git --source winget` |
 | Java | only when the DevEco Studio in use has no Java of its own | `winget install -e --id Microsoft.OpenJDK.21 --source winget` |
@@ -64,10 +66,10 @@ What is installed for you, when it is missing:
 
 What you do yourself:
 - **DevEco Studio.** The **打开下载页** button opens Huawei's download page (https://developer.huawei.com/consumer/cn/deveco-studio/). Install it, log in with your Huawei account and open it once, so that it downloads the HarmonyOS SDK. hdc, the tool that talks to the phone, comes with it. When several are installed, the one with the newest SDK is used.
-- **nxnative**, for Ocarina of Time when you run from source: clone [nxnative](https://github.com/seedds/nxnative) into `backends\nxnative` or beside this repository and check out the commit `backends/SOURCES.tsv` names, or name its place as `"nxnative"` in `nx2h.local.json`. The game backends themselves, NativeGames-harmonyos (Tears of the Kingdom), LZA (Z-A) and OOT (Ocarina of Time), are part of the checkout, in `backends\`; the full package carries them, nxnative and totk-android in its own `backends\`. Without a backend, its game is recognized but not built.
+- **nxnative**, for Ocarina of Time, Mario Kart World and Kirby Star Allies when you run from source: clone [nxnative](https://github.com/seedds/nxnative) into `backends\nxnative` or beside this repository and check out the commit `backends/SOURCES.tsv` names, or name its place as `"nxnative"` in `nx2h.local.json`. The game backends themselves, NativeGames-harmonyos (Tears of the Kingdom), LZA (Z-A), OOT (Ocarina of Time), MKW (Mario Kart World) and KSA (Kirby Star Allies), are part of the checkout, in `backends\`; the full package carries them, nxnative and totk-android in its own `backends\`. Without a backend, its game is recognized but not built.
 
 Starting the program:
-- **Packed:** `NX2Harmony.exe` in the NX2Harmony folder: the full package from this repository's Releases page (`NX2Harmony-0.1.4-windows-x64-full.zip`, unzip it anywhere), or `dist\NX2Harmony` after packing. The folder is portable: copy it anywhere and its settings go with it in `data\`. `nx2h.exe` beside it is the command line.
+- **Packed:** `NX2Harmony.exe` in the NX2Harmony folder: the full package from this repository's Releases page (`NX2Harmony-0.2.0-windows-x64-full.zip`, unzip it anywhere), or `dist\NX2Harmony` after packing. The folder is portable: copy it anywhere and its settings go with it in `data\`. `nx2h.exe` beside it is the command line.
 - **From source:** with Python 3.9 or newer installed, double-click `NX2Harmony.cmd`. Its first start installs PySide6 and cryptography from `requirements.txt` (about 80 MB).
 - **Packing it yourself:** `python packaging/build.py`, in a Python with the packages of `packaging/requirements-build.txt` (PyInstaller, PySide6-Essentials, Pillow, cryptography). The result is `dist\NX2Harmony`; its `data\` is kept across packings. A full package for a clean PC: `python packaging/full_bundle.py --out <folder> [--zip]` ([how-it-works.md](how-it-works.md#the-full-package)).
 
@@ -81,7 +83,9 @@ The top bar of the program then shows the phone's model and system (**手机未�
 
 You do not have to keep the screen awake yourself: from signing until the game opens, the build wakes the phone every 20 seconds and holds its screen on; afterwards, also after an error or **停止** (stop), the phone gets its own screen-off time back. Keep the cable in until the game opens.
 
-Leave room on the phone for the game data: about 17 GB for Tears of the Kingdom, about 8 GB for Z-A and more than 26 GB for Ocarina of Time (its RomFS image alone is about 26 GB). Z-A's first install needs about 7.5 GB more for a while, for its shader unpacking, which is deleted again at the end.
+Leave room on the phone for the game data: about 17 GB for Tears of the Kingdom, about 8 GB for Z-A, more than 26 GB for Ocarina of Time (its RomFS image alone is about 26 GB), about 31 GB for Mario Kart World and about 5 GB for Kirby Star Allies. Z-A's first install needs about 7.5 GB more for a while, for its shader unpacking, which is deleted again at the end.
+
+Mario Kart World was tested only on a phone with 20 GB of memory (SGU-AL10). Any phone can install it. On a phone with less memory the build says so before it signs (`注意：马力欧赛车世界只在 20 GB 内存的手机（SGU-AL10）上测试过；这台手机内存约 … GB，照常构建和安装，但运行中可能因内存不足闪退`: tested only on a 20 GB phone; it builds and installs as usual, but may close itself while running when memory runs short) and goes on.
 
 ## Build with the window
 
@@ -111,6 +115,10 @@ Stage 1 per game, and what takes long the first time:
 - **Tears of the Kingdom:** unpack the 1.4.3 update, merge the base and update RomFS (checked against 1.4.3), RomFS patches (with the screen layout, see [Known issues](#known-issues)), system fonts, shader translator, rewrite the game code, guest data, shader seed (about 3 minutes the first time), third-party libraries. The translator is built in a .NET SDK container pulled from mcr.microsoft.com, and the code tools run in an image (`nativegames-tools:1`) built once on this PC.
 - **Pokémon Legends: Z-A:** unpack the NUP, rewrite the game code, runtime tables, pack the RomFS, system fonts, shader translator, guest library (with the wide-screen camera patch), game data, third-party libraries. Its shader seed is made after the first install: the app starts once on the phone to unpack the game's shaders with the game's own decoder (about 1 minute), the PC fetches them, translates them (about 1 hour) and sends the seed back, and the unpacked files are deleted from the phone.
 - **Ocarina of Time:** unpack the NUP, check the game modules, store them uncompressed, rewrite the game code, runtime tables, pack the RomFS (about 12 minutes), system fonts, guest library (frame step and dynamic resolution patches), game data, shader translator, then nine shader steps, all on the PC: extract every shader (about 10 minutes), SPIRV-Cross, translate (about 10 minutes), validate, SSA (about 8 minutes), the variants and shared-memory rewrites found in testing (about 2 minutes), task and mesh shaders as compute kernels, wrap them, pack the seed; then libopus / libvpx and dav1d (the AV1 movies).
+- **Mario Kart World:** unpack the NUP (the 1.8.0 update), check the game modules, rewrite the game code (main, subsdk0, subsdk1, sdk), runtime tables, pack the RomFS (about 16 minutes; every file checked against the NUP's own record), system fonts, guest library (with the frame-step patch), game data, shader translator (Ampere, with the shared-memory spill), then two shader steps on the PC: SPIRV-Cross, and one run that splits out every shader, translates and validates them, translates the 291 variants found in testing, makes the mesh kernels and packs the seed (about 20 minutes); then libopus / libvpx and dav1d (the AV1 movies).
+- **Kirby Star Allies:** system fonts first (the card has none, so a missing source stops the build before the long steps), read the card (the base game's and the 4.0.0 update's programs, with `prod.keys`), check the game modules, merge the base and 4.0.0 update RomFS (in a `python:3.14` container, with hactool built there from its source on GitHub), rewrite the game code (main, subsdk0, sdk), guest library, runtime tables and game data, shader translator (Z-A's, for Switch 1 shaders; copied from the Z-A backend when that one was built from the same sources), then two shader steps on the PC: SPIRV-Cross, and one run that translates and validates every shader, adds the G-buffer and integer vertex-input variants and the 60 variants found in testing and packs the seed; then libopus / libvpx and dav1d (the movies).
+
+For both, the rewritten code must come out as the very images the port recorded; the port ran its emulator equivalence check on those images once, and it is not run again on your PC.
 
 Each step that finds its output already there says **已有，跳过** (already there, skipped). Closing the window during a build asks first and stops it; finished steps are skipped next time.
 
@@ -129,7 +137,7 @@ python nx2h.py build [<folder>...] [-k <prod.keys folder>] [--game <title id>] [
 - `build` prepares, packs the signed HAP, installs it, sends the game data and opens the game.
   - Without a folder, a dialog asks for one and remembers it; this is what `一键构建.cmd` does (it passes its arguments on).
   - `-k`: the folder that holds `prod.keys` (or the file itself). Without it: the folder chosen before, else `%USERPROFILE%\.switch`; when the keys are still missing and needed, a dialog asks.
-  - `--game <title id>`: needed when the folders hold more than one game that can be built; the build stops and lists them. `0100F2C0115B6000` Tears of the Kingdom, `0400486024DEC000` Ocarina of Time, `0100F43008C44000` Z-A.
+  - `--game <title id>`: needed when the folders hold more than one game that can be built; the build stops and lists them. `0100F2C0115B6000` Tears of the Kingdom, `0400486024DEC000` Ocarina of Time, `0100F43008C44000` Z-A, `0400C3F00006E000` Mario Kart World, `01007E3006DDA000` Kirby Star Allies.
   - `--no-install`: only the signed HAP. No phone is needed once your Huawei account has one registered; a build with the phone connected registers it when it signs. With `--no-install` the connected phone is not registered, so when the account has no phone yet the signing stops with `这个华为账号还没有登记任何手机` (this Huawei account has no phone registered). To put the HAP on the phone later, connect the phone and run the same build without `--no-install`: it reuses everything, installs and sends the data.
   - `--screen <W>x<H>`: for Tears of the Kingdom, the screen its interface is laid out for, such as `2848x1320` (either order). Without it the connected phone is asked.
   - `--tag`: the HAP's tag, by default `nx2h-<date>-<time>`. The HAP is `<backend>\artifacts\release\<tag>\totk-harmonyos-<tag>-signed.hap`, the same pattern for every game.
@@ -176,10 +184,10 @@ The packed program's `data\` sits beside `NX2Harmony.exe`; when that folder cann
 
 - **Backends:** in the full package, `backends\` beside `NX2Harmony.exe` (also totk-android, nxnative and the prebuilt libraries); from source, the checkout's own `backends\` (totk-android is cloned into it, and nxnative may go there too); or where `nx2h.local.json` says under `"backends"`. A place remembered there is used while that folder exists, so a checkout that used backends beside it before 0.1.2 keeps using them until you remove the entry.
 - **Game data made from your files**, tens of GB: each backend's `prepared\`. Built libraries, the shader translator and the HAPs: its `artifacts\`.
-- **While a step reads a game file**, Tears of the Kingdom may hard-link it into a folder of its own (the backend's `prepared\nx2h-stage`, the program's `work\stage`, or `.nx2h-stage` beside the file); only where hard links are impossible (exFAT, a network or virtual-machine shared folder) is it copied. These are removed once the step is done.
+- **While a step reads a game file**, Tears of the Kingdom may hard-link it into a folder of its own (the backend's `prepared\nx2h-stage`, the program's `work\stage`, or `.nx2h-stage` beside the file); only where hard links are impossible (exFAT, a network or virtual-machine shared folder) is it copied. Kirby Star Allies does the same with its card image when the card's folder holds other card images too. These are removed once the step is done.
 - **Signing and the Huawei login:** `%USERPROFILE%\.nx2h\` ([Signing](#signing)).
 - **`prod.keys`:** wherever you keep it; `%USERPROFILE%\.switch\prod.keys` is found by itself.
-- **On the phone:** the app (`nx2h.<this PC>.<game>`) and, in its own storage (`/data/storage/el2/base/haps/entry/files`), the game data: `game-v143/`, `game-za/` or `game-oot/` (runtime tables, RomFS image, fonts), `android/shaders/<version>/` (the shader seed), and for Tears of the Kingdom `android/extracted/v143/romfs-patches*/` (patched files and the screen layout). The saves are in the app's storage too.
+- **On the phone:** the app (`nx2h.<this PC>.<game>`) and, in its own storage (`/data/storage/el2/base/haps/entry/files`), the game data: `game-v143/`, `game-za/`, `game-oot/`, `game-mkw/` or `game-ksa/` (runtime tables, RomFS image, fonts), `android/shaders/<version>/` (the shader seed), and for Tears of the Kingdom `android/extracted/v143/romfs-patches*/` (patched files and the screen layout). The saves are in the app's storage too.
 
 ## When a build stops
 
@@ -193,9 +201,10 @@ The messages are in Chinese; the table gives how each begins.
 |---|---|
 | `这些文件夹里没有已适配、可一键构建的游戏` (no adapted game) | `python nx2h.py scan <folder>` shows what was found. Check the file names ([What you need](#what-you-need)) and that the version is in `games.tsv`. |
 | `找到不止一个可构建的游戏` (more than one) | Add `--game <title id>` (the window does it itself). |
-| `缺本体…`, `缺 1.4.3 更新 .nsz…`, `缺…的 NUP…` (missing file) | Put the named file in the game folder, with the tags in its name. |
+| `缺本体…`, `缺 1.4.3 更新 .nsz…`, `缺…的 NUP…`, `缺…的卡带镜像…` (missing file) | Put the named file in the game folder, with the tags in its name. |
+| `…这里还不支持，要未压缩的卡带镜像 .xci` (Kirby Star Allies: not supported yet) | Kirby Star Allies is built only from the uncompressed card image (`.xci`) with the 4.0.0 update, not yet from an `.xcz` or the eShop `.nsp` / `.nsz`. |
 | `…盘剩余 … GB，准备…约要 … GB` (disk) | Free space on that drive, or move the program with its backends to a drive with room. |
-| `需要 prod.keys` | Choose its folder (`-k`), or put it in `%USERPROFILE%\.switch`. |
+| `需要 prod.keys`, `读卡带镜像要用 prod.keys…` | Choose its folder (`-k`), or put it in `%USERPROFILE%\.switch`. |
 | `没有找到连接的手机` (no phone) | [Set up the phone](#set-up-the-phone), or build with `--no-install`. |
 | `构建要用本机的 Python 3.9 或更新版本` | Install Python on the Environment page, then open the program again. |
 | `自动安装没成功：退出码 0x8A15005E…` (install failed: certificate) | Something on the PC replaces HTTPS certificates (an accelerator, an antivirus's HTTPS scanning, a proxy) and winget's Microsoft Store source refuses it. From 0.1.3 the program installs from the winget source only; with an older one, run the command the row names in a terminal (`winget install -e --id <package> --source winget`), or switch that scanning off. |
@@ -212,14 +221,22 @@ The messages are in Chinese; the table gives how each begins.
 | `电脑的 BIOS/UEFI 里没开虚拟化` (virtualization off) | Turn on Intel VT-x (Intel Virtualization Technology) or AMD SVM in the BIOS/UEFI, then start Docker Desktop. |
 | `Docker Desktop 5 分钟内没有就绪`, `Docker Desktop 打开后又退出了` (not ready, or closed again) | Read what Docker Desktop's window says and do that; once it shows Engine running at the bottom left, press **重新检查**. |
 | `本体是 eShop 版…不带系统字体` (no fonts) | Put the firmware dumped from your own console next to the `prod.keys` folder, or one of your own game card images (`.xci`, not necessarily of this game) in the game folder. |
+| `星之卡比的卡带镜像不带系统字体（它的更新分区是空的）…` (no fonts on Kirby Star Allies' card) | Put another of your own game card images (`.xci`, of any other game) in the game folder, or the firmware dumped from your own console next to the `prod.keys` folder, and build again. |
+| `…里有 … 个系统字体文件（.bfttf），游戏要 6 个` (Kirby Star Allies: fonts incomplete) | Delete the folder the message names and build again. |
 | `还没有参考仓库 totk-android`, `…不在固定提交` (reference) | On the Environment page, fix the row **参考仓库 totk-android 在固定提交** (reference repository at its pinned commit), or run `python native-harmonyos/upstream.py --update` in the backend. |
 | `软件包自带的参考仓库 totk-android 缺失或不完整` | Unpack your copy of the full package again, completely, to the same place (or download it again from this repository's Releases page). |
-| `找不到…的后端` (backend missing) | Packed: unpack your copy of the full package again, completely, to the same place. From source: the backend is part of the checkout; restore it with `git checkout -- backends`. Or write its place in `nx2h.local.json` under `"backends"`. |
+| `找不到…的后端` (backend missing), `…后端不完整，请用完整的 NX2Harmony 软件包` (backend incomplete) | Packed: unpack your copy of the full package again, completely, to the same place. From source: the backend is part of the checkout; restore it with `git checkout -- backends`. Or write its place in `nx2h.local.json` under `"backends"`. |
 | `缺 nxnative 仓库` | Clone nxnative into `backends\nxnative` or beside this repository, or name it as `"nxnative"` in `nx2h.local.json`. |
 | `抽出着色器要用 zstd 程序`, `编译 libopus 需要 PowerShell 7` | Install it on the Environment page. |
 | `…和 assets/expected-oot-v131072.json 对不上` | These are not the v131072 game files: check the NUP. |
+| `…和 assets/expected-mkw-v917504.json 对不上，不是 1.8.0（v917504）的游戏文件…` | These are not Mario Kart World's 1.8.0 game files: delete the folder the message names and build with the NUP that holds the v917504 update. |
+| `卡带里的程序和 assets/expected-ksa-v327680.json 对不上…` | The card is not Kirby Star Allies 4.0.0, or the dump is damaged; what was read from it is deleted already. Build with the card image that holds the 4.0.0 update. |
+| `…里没有更新的程序：要的是含本体和 4.0.0 更新的卡带镜像（1G+1U）` | The card image holds no update: Kirby Star Allies needs the card that carries the 4.0.0 update. |
+| `merge 失败（退出码 N）…`, followed by `合并要先从 GitHub 取 hactool 源码编译、从 Python 包源装几个包：多半是网络问题…` (Kirby Star Allies' merge: downloads) | The network: build again when it works; finished steps are skipped. |
+| `merge 失败（退出码 N）…`, followed by `合并出的 RomFS 和移植时记录的 4.0.0 不一致，或 hactool 校验卡带没通过…` (Kirby Star Allies' merge: the card) | The card image is incomplete or damaged, or `prod.keys` is too old: dump the card again from your own console (or a new `prod.keys`), then build again. |
+| `测试时补翻的 … 个着色器变体…` (Mario Kart World), `着色器种子的变体没有补齐…` (Kirby Star Allies), `着色器种子的报告…和 seed.vkpack 对不上` | Read the end of the `seed` log, then build again: the seed is made anew. |
 | `HarmonyOS SDK 不完整` | Open DevEco Studio once and let the SDK finish downloading. |
-| `…里还有别的游戏文件，建不了硬链接…` | Move that file into a folder of its own, or free the space it names. |
+| `…里还有别的游戏文件，建不了硬链接…`, `…里还有别的卡带镜像，建不了硬链接…` | Move that file into a folder of its own, or free the space it names. |
 | `安装失败` (install failed) | Check the phone: unlocked, enough space, debugging allowed. An app of the same bundle name already on the phone but signed with another certificate (by DevEco Studio, or with a key since deleted from `%USERPROFILE%\.nx2h`) must be uninstalled first; export its saves before that. |
 | `手机上的着色器解包 15 分钟没结束`, `手机上没有生成 bnsh.pack` (Z-A) | Build again with the phone connected. |
 | `<step> 失败（退出码 N），日志：…` (step failed) | Open that log; its last lines give the reason. |
@@ -230,6 +247,8 @@ Still stuck? Open an issue in this repository with the build problem form. Give 
 
 - **Pokémon Legends: Z-A is Being optimized (优化中):** it builds and plays; the frame rate and a few pictures are still being tuned.
 - **Ocarina of Time is Being optimized (优化中):** it builds and plays, but a bug turned up in testing, so it is no longer marked Verified.
+- **Mario Kart World is Being optimized (优化中):** about 27 fps in races on the test phone. It was tested only on a phone with 20 GB of memory (SGU-AL10): any phone can install it, but on a phone with less memory the game may close itself (crash) while running when memory runs short; the build notes this and goes on.
+- **Kirby Star Allies is Being optimized (优化中):** a steady 30 fps in stages (60 in the menus). Only the uncompressed card image with the 4.0.0 update is taken for now.
 - **First builds are long:** the long steps are listed under [Build with the window](#build-with-the-window); Z-A's shader translation alone takes about an hour. Later builds of the same game only pack and install again.
 - **Tears of the Kingdom's screen layout:** the build lays the interface out for the phone's screen (the HUD at the screen's edges, backgrounds and cutscenes filling it) when the screen is more than 1% wider than 16:9. It asks the connected phone (or takes `--screen`); without a phone it lays out nothing this time and the HUD stays in the middle 16:9 until a build with the phone connected. The layout can only go into a folder that the app makes itself, which it does when it starts with 画面比例 (aspect ratio) set to 全面屏 (full screen). On a fresh install that is normally the case and the layout goes over in the same run. When the output says the phone has no folder for it (16:9 chosen, or the app last started for another screen size), choose 全面屏 in the app's settings, tap 开始游戏 (start the game) once, then build again: only the missing files are sent. In the game's settings, 画面 (display) → HUD 居中 16:9 (centered) brings back the original layout.
 - **Shaders:** a seed may lack a few shaders; they are filled in while you play. Fetching the phone's list of missing shaders back to the PC from the program is planned, not done ([DESIGN.md](DESIGN.md)).
@@ -247,11 +266,11 @@ Still stuck? Open an issue in this repository with the build problem form. Give 
 1. **The program:** delete its folder, `data\` included (or the checkout, with `nx2h.local.json`, `work\` and `logs\`); also `%LOCALAPPDATA%\NX2Harmony` if it was used.
 2. **The game data:** each backend's `prepared\` and `artifacts\` (tens of GB made from your files, and the HAPs), or the backend folders themselves (`backends\` in the full package).
 3. **Signing:** `%USERPROFILE%\.nx2h` (key, certificate, profiles, the saved login) and, if it was used, `<system drive>\nx2h-signing`. What DevEco Studio signed itself is in `%USERPROFILE%\.ohos\config`.
-4. **Docker:** the images and the volume the backends use, when nothing else of yours needs them:
+4. **Docker:** the images and the volumes the backends use, when nothing else of yours needs them:
 
    ```
    docker image rm nativegames-tools:1 python:3.14 mcr.microsoft.com/dotnet/sdk:10.0-noble-aot
-   docker volume rm totk-venv
+   docker volume rm totk-venv nx2h-ksa-venv
    ```
 
    The backends' own scripts can make further volumes; `docker volume ls` lists them.

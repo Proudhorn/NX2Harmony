@@ -17,6 +17,8 @@ body:
         - "Tears of the Kingdom 1.4.3 / 塞尔达传说 王国之泪 1.4.3"
         - "Ocarina of Time v131072, Switch 2 / 塞尔达传说 时之笛 v131072（Switch 2）"
         - "Pokémon Legends: Z-A 2.0.2, Switch 2 Edition / 宝可梦传说 Z-A 2.0.2（Switch 2 Edition）"
+        - "Mario Kart World 1.8.0, Switch 2 / 马力欧赛车世界 1.8.0（Switch 2）"
+        - "Kirby Star Allies 4.0.0 / 星之卡比 新星同盟 4.0.0"
     validations:
       required: true
   - type: dropdown

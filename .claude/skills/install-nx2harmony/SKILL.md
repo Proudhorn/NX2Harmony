@@ -1,6 +1,6 @@
 ---
 name: install-nx2harmony
-description: Prepares a Windows PC and turns the player's own Switch game files and keys into a signed app on their own HarmonyOS phone with NX2Harmony (Tears of the Kingdom 1.4.3, Ocarina of Time v131072 for Switch 2, Pokémon Legends Z-A 2.0.2 Switch 2 Edition), working through whatever stops the build on the way. Use it when a player wants one of these games on a HarmonyOS phone, or pastes NX2Harmony output (a [RED] line, a ✗ row of nx2h.py setup, a signing message).
+description: Prepares a Windows PC and turns the player's own Switch game files and keys into a signed app on their own HarmonyOS phone with NX2Harmony (Tears of the Kingdom 1.4.3, Ocarina of Time v131072 for Switch 2, Pokémon Legends Z-A 2.0.2 Switch 2 Edition, Mario Kart World 1.8.0 for Switch 2, Kirby Star Allies 4.0.0), working through whatever stops the build on the way. Use it when a player wants one of these games on a HarmonyOS phone, or pastes NX2Harmony output (a [RED] line, a ✗ row of nx2h.py setup, a signing message).
 ---
 
 # Install a game with NX2Harmony
@@ -98,19 +98,20 @@ accept its service agreement in its window.
 | `Git（取参考仓库用）` (only when the totk-android checkout is missing and so is Git) | `setup --fix` (winget `Git.Git`). |
 | `参考仓库 totk-android 在固定提交` | `setup --fix` clones the checkout (from source: into `backends\totk-android`) or moves it to the pinned commit. It refuses when that checkout has local changes: ask the player before anything discards them. In the full package this copy cannot be repaired here: the player unpacks their own copy of the package again, completely, in the same place (if they no longer have it, ask where it came from; never look for one online). |
 | `华为账号（签名用）` | Stays ✗ until the first login, but does not stop a build: the first build (or `setup --fix`) opens the Huawei login page in the browser and the player logs in once. |
-| `nxnative（塞尔达传说 时之笛的着色器工具）` | Ocarina of Time only. nxnative (MIT) belongs in `backends\nxnative` (or beside this repository folder), or `nx2h.local.json` names its place as `"nxnative"`. With the player's go-ahead, in this repository's folder: `git clone https://github.com/seedds/nxnative backends/nxnative`, then `git -C backends/nxnative checkout <commit>` with the commit on the nxnative row of `backends/SOURCES.tsv`. The full package carries its own copy. |
-| `zstd（塞尔达传说 时之笛的着色器清单用）` | `setup --fix` (winget `Meta.Zstandard`). |
+| `nxnative（<game>的着色器工具）` | Ocarina of Time, Mario Kart World and Kirby Star Allies (Kirby's shader seed checks every shader against nxnative's profile of the game). nxnative (MIT) belongs in `backends\nxnative` (or beside this repository folder), or `nx2h.local.json` names its place as `"nxnative"`. With the player's go-ahead, in this repository's folder: `git clone https://github.com/seedds/nxnative backends/nxnative`, then `git -C backends/nxnative checkout <commit>` with the commit on the nxnative row of `backends/SOURCES.tsv`. The full package carries its own copy. |
+| `zstd（<game>的着色器清单用）` | Ocarina of Time and Mario Kart World. `setup --fix` (winget `Meta.Zstandard`). |
 | `PowerShell 7（编译 libopus 用）` (only when no prebuilt libopus is there) | `setup --fix` (winget `Microsoft.PowerShell`). |
 | `prod.keys（你自己的 Switch 导出）` | Looked for only in `%USERPROFILE%\.switch` and in the folder used last time; passing `-k` to the build is enough. Never open the file to check it. |
-| `磁盘空间（<drive> 至少 N GB）` | The drive that holds the backends needs 80 GB free for a game still to prepare (70 GB for Ocarina of Time; 5 GB once its data is prepared), and Docker Desktop's images need room too. Free space, or move NX2Harmony with its backends to a bigger drive. |
+| `磁盘空间（<drive> 至少 N GB）` | The drive that holds the backends needs 80 GB free for a game still to prepare (70 GB for Ocarina of Time, 60 GB for Mario Kart World, 35 GB for Kirby Star Allies; 5 GB once its data is prepared), and Docker Desktop's images need room too. Free space, or move NX2Harmony with its backends to a bigger drive. |
 | `鸿蒙手机已连接（开发者模式 + USB 调试）` | Step 3. Only needed to install. |
 
 **The backends.** Each game's pipeline is developed in a project of its own: NativeGames-harmonyos (Tears of the
-Kingdom), LZA (Z-A) and OOT (Ocarina of Time). NX2Harmony builds with the copies in `backends\`: part of this repository
-when run from source, and beside `NX2Harmony.exe` in the full package. All three build on the totk-android reference
-checkout at a pinned commit (from source `setup --fix` clones it into `backends\totk-android`; the full package carries
-its own), and Ocarina of Time needs nxnative as well (its row above). A place that `nx2h.local.json` gives under
-`"backends"` (keys `totk_v143`, `za_202`, `oot_v131072`) comes first while that folder exists. Without a backend `scan`
+Kingdom), LZA (Z-A), OOT (Ocarina of Time), MKW (Mario Kart World) and KSA (Kirby Star Allies). NX2Harmony builds with
+the copies in `backends\`: part of this repository when run from source, and beside `NX2Harmony.exe` in the full
+package. All five build on the totk-android reference checkout at a pinned commit (from source `setup --fix` clones it
+into `backends\totk-android`; the full package carries its own), and Ocarina of Time, Mario Kart World and Kirby Star
+Allies need nxnative as well (its row above). A place that `nx2h.local.json` gives under `"backends"` (keys
+`totk_v143`, `za_202`, `oot_v131072`, `mkw_v917504`, `ksa_v327680`) comes first while that folder exists. Without a backend `scan`
 still recognizes its game, but nothing builds. If one is missing from a checkout, `git status -- backends` shows what is
 gone and `git checkout -- backends` restores it (ask the player first when that would discard changes they made there).
 If one is missing from the full package, the package from this repository's Releases page carries all of them: have the
@@ -143,19 +144,27 @@ are skipped), and prints each game with its files and a `状态：` line:
 | Tears of the Kingdom 1.4.3 (Verified) | `0100F2C0115B6000`, update `0100F2C0115B6800` | The base game: the card `.xci` (1.0.0, or a card that already carries 1.2.1), the eShop `.nsp` / `.nsz`, or an `.xcz` (NSZ and XCZ are decompressed inside the build). The 1.4.3 update, as `.nsz` only, with `[v720896]` in its file name: the version is read from the name, the title ID from the ticket inside (a `[0100F2C0115B6800]` tag in the name counts only when there is no ticket). Only this update works, no other version of it. `prod.keys`. |
 | Ocarina of Time v131072, Switch 2 version (Being optimized) | `0400486024DEC000` | The game's `.nup` holding the v131072 update. `prod.keys`, for the system fonts only. |
 | Pokémon Legends: Z-A 2.0.2, Switch 2 Edition (Being optimized) | `0100F43008C44000` | The game's `.nup` holding the 2.0.2 update (`v393216`). `prod.keys`, for the system fonts only. |
+| Mario Kart World 1.8.0, Switch 2 version (Being optimized) | `0400C3F00006E000` | The game's `.nup` holding the 1.8.0 update (`v917504`); a NUP that holds only the update is enough. `prod.keys`, for the system fonts only. |
+| Kirby Star Allies 4.0.0 (Being optimized) | `01007E3006DDA000` | The game card image `.xci` holding the base game and the 4.0.0 update (`v327680`; a 1G+1U card), with `[01007E3006DDA000]` in its file name (a `[v327680]` tag is not needed: the build checks the programs on the card). Not as `.xcz`, `.nsp` or `.nsz` yet. `prod.keys`, needed to read the card itself. The system fonts from another source (below). |
 
 - An update the player has as `.nsp` must first be compressed to `.nsz` by the player with nsz; the build takes the
   update as `.nsz` only.
 - **System fonts** are read once with `prod.keys` and then kept for every game. They come from one of the player's own
   game card images (`.xci`, not necessarily of this game) in the game folder, or from firmware dumped from the player's
   own console, unpacked (a folder of `.nca` files) near `prod.keys`, for example a `firmware` folder next to it. A Tears
-  of the Kingdom `.xci` carries them; with an eShop or `.xcz` base, and for Z-A and Ocarina of Time, one of the two is
-  needed.
+  of the Kingdom `.xci` carries them; with an eShop or `.xcz` base, and for Z-A, Ocarina of Time and Mario Kart World,
+  one of the two is needed. Kirby Star Allies' own card carries none (its update partition is empty): it needs a card
+  image of another game, the firmware, or fonts already read for another game.
 - A `prod.keys` made while the console ran older firmware can lack the keys a newer card or firmware dump needs.
 - **Disk:** checked before the first step, on the drive that holds the backend (step 1). **Phone:** the game data takes
   about 17 GB for Tears of the Kingdom and about 8 GB for Z-A (sizes from a test install in `docs/DESIGN.md`), plus about
   7.5 GB on the phone for as long as Z-A's shaders are unpacked there; Ocarina of Time needs more (its RomFS image alone
-  is about 26 GB).
+  is about 26 GB), Mario Kart World about 31 GB and Kirby Star Allies about 5 GB.
+- **Mario Kart World and the phone's memory:** it was tested only on a phone with 20 GB of memory (SGU-AL10). Every
+  phone can install it. On a phone with less memory the build prints
+  `注意：马力欧赛车世界只在 20 GB 内存的手机（SGU-AL10）上测试过；这台手机内存约 <N> GB，照常构建和安装，但运行中可能因内存不足闪退`
+  and goes on. Pass that on to the player: the game may close itself while running when memory runs short. Do not
+  promise more than that about when it happens, and do not stop the build over it.
 - One folder may hold several games: the build then needs `--game <title id>`. Several folders can be given at once.
 
 ## 3. Connect the phone (the player)
@@ -253,11 +262,25 @@ Only the title ID goes out. With no icon at all the HAP keeps its default one
 
 Ocarina of Time: the same five stages. Stage 1 has more steps, among them `打包 RomFS（约 12 分钟）`, the translator
 `着色器翻译器（Ampere）` and nine shader steps translated on the PC (`着色器 1/9` to `着色器 9/9`; the labels of steps 1,
-3, 5 and 6 give about 10, 10, 8 and 2 minutes), then libopus / libvpx and dav1d. It sends the most data of the three.
+3, 5 and 6 give about 10, 10, 8 and 2 minutes), then libopus / libvpx and dav1d.
 
 Pokémon Legends: Z-A: stage 1 has nine steps (from `解开 NUP（2.0.2 更新）` to `第三方静态库`), and the first build adds
 `[6/6] 着色器种子`: SPIRV-Cross once, `在手机上解包着色器（约 1 分钟）` (the app opens on the phone by itself and closes
 when it is done; the player leaves it alone), `拉回电脑、翻译并发送种子（约 1 小时）`, then `删除手机上的解包文件`.
+
+Mario Kart World: the same five stages; stage 1 has thirteen steps, from `解开 NUP（1.8.0 更新 v917504）` through
+`改写游戏代码（main / subsdk0 / subsdk1 / sdk）`, `打包 RomFS（约 16 分钟）`, `客体库（含帧步进补丁）` and
+`着色器翻译器（Ampere，带共享内存溢出）` to `着色器 1/2：SPIRV-Cross`,
+`着色器 2/2：拆分、翻译、校验、补翻变体、网格内核、打包种子（约 20 分钟）`, libopus / libvpx and dav1d. The rewrite must
+reproduce the image hashes recorded with the backend (the equivalence check the port ran on them is not run again);
+the seed step checks that all 291 variants filled in testing are in the seed. It sends about 31 GB to the phone.
+
+Kirby Star Allies: the same five stages; stage 1 has eleven steps: `系统字体（这张卡带里没有，从别处取）` first (it stops
+there, before anything long, when no font source is found), `读卡带镜像：本体和 4.0.0 更新的程序`, `核对游戏模块`,
+`合并本体和 4.0.0 更新的 RomFS` (in a container that builds hactool from its source on GitHub and installs a few Python
+packages, so it needs the network), `改写游戏代码（main / subsdk0 / sdk）`, `客体库、运行时表和游戏数据`,
+`着色器翻译器（Z-A 的 NVN1 版）`, `着色器 1/2：SPIRV-Cross`, `着色器 2/2：整份翻译、校验、补翻变体并打包`, libopus / libvpx
+and dav1d. The seed step checks the G-buffer and integer vertex-input variants and the 60 variants filled in testing.
 
 The build succeeded when its last line reads `完成：<game> <version> 已装到手机并打开。` (exit code 0); with
 `--no-install` it ends at `完成：<HAP>`. The line `没能标记为游戏（不影响游玩）` is harmless.
@@ -266,8 +289,11 @@ The build succeeded when its last line reads `完成：<game> <version> 已装�
 
 The app is now open on the phone, with the game's icon, on its own start page. The player starts the game from there
 (in Tears of the Kingdom with 开始游戏, Start game), loads a save or begins a new game and plays briefly: does the
-picture look right, is there sound, do the controls respond? Z-A and Ocarina of Time are Being optimized (优化中):
-playable, while the frame rate and a few pictures are still being tuned (Ocarina of Time: a bug turned up in testing). From the PC, the app is installed when
+picture look right, is there sound, do the controls respond? Z-A, Ocarina of Time, Mario Kart World and Kirby Star
+Allies are Being optimized (优化中): playable, while the frame rate and a few pictures are still being tuned (Ocarina of
+Time: a bug turned up in testing; Mario Kart World: about 27 fps in races on the 20 GB test phone, and on a phone with
+less memory the game may close itself when memory runs short; Kirby Star Allies: a steady 30 fps in stages, 60 in the
+menus). From the PC, the app is installed when
 `& $hdc shell bm dump -n <bundle name>` prints its bundleName (the build printed the name after `包名：`).
 
 Tears of the Kingdom on a screen wider than 16:9: the build lays the game's UI out for that screen, with the HUD at the
@@ -290,12 +316,15 @@ the build.
 | `找不到<game>的后端 <folder>` | That game's backend is missing (step 1, "The backends"). |
 | `缺本体（卡带 .xci，或 eShop 版 .nsp / .nsz）` | No Tears of the Kingdom base game was found; a card image (`.xci` / `.xcz`) needs `[0100F2C0115B6000]` in its name (step 2). |
 | `缺 1.4.3 更新 .nsz（[0100F2C0115B6800][v720896]）` | The update has to be an `.nsz` with `[v720896]` in its file name (the version is read from the name; the title ID comes from the ticket inside, and `[0100F2C0115B6800]` in the name is only a fallback). No other version of the update works. |
-| `缺宝可梦传说 Z-A 的 NUP（要含 2.0.2 更新 [v393216]）`, `缺塞尔达传说 时之笛的 NUP（要含 v131072 更新）` | The `.nup` that holds that update is needed; other versions are not supported. |
+| `缺宝可梦传说 Z-A 的 NUP（要含 2.0.2 更新 [v393216]）`, `缺塞尔达传说 时之笛的 NUP（要含 v131072 更新）`, `缺马力欧赛车世界的 NUP（要含 1.8.0 更新 v917504）` | The `.nup` that holds that update is needed; other versions are not supported. |
+| `缺星之卡比 新星同盟的卡带镜像（.xci，含本体和 4.0.0 更新，文件名里要有 [01007E3006DDA000]）` | The card image with the base game and the 4.0.0 update is needed, with `[01007E3006DDA000]` in its file name (step 2). When the line goes on with `这里还不支持，要未压缩的卡带镜像 .xci`, the player has the game only as `.xcz`, `.nsp` or `.nsz`, which this backend does not take yet: only their own uncompressed card dump works. |
 | `剩余 <N> GB，准备<game>约要 <N> GB：先清理空间，或把软件放到空间更大的盘` | Free space on the drive that holds the backends (step 1). |
-| `需要 prod.keys：用 -k 指定它所在的文件夹` | Pass `-k "<folder with prod.keys>"`. |
+| `需要 prod.keys：用 -k 指定它所在的文件夹`, `读卡带镜像要用 prod.keys（你自己的 Switch 导出的）：用 -k 指定它所在的文件夹` | Pass `-k "<folder with prod.keys>"`. |
 | `没有找到连接的手机` | Step 3; or `--no-install` for the HAP alone (step 4 says what that means for the signing). |
 | `取系统字体需要 prod.keys` | Pass `-k "<folder with prod.keys>"`. |
 | `系统字体要从你自己的一张游戏卡带镜像（.xci）或你主机导出的固件里取`, `本体是 eShop 版（.nsp / .nsz）或 .xcz，不带系统字体` | Put one of the player's own game card images (`.xci`, not necessarily of this game) into the game folder, or the player's own unpacked firmware dump near `prod.keys` (step 2). |
+| `星之卡比的卡带镜像不带系统字体（它的更新分区是空的）` | Kirby Star Allies' card has no fonts: put another of the player's own game card images (`.xci`, any other game) into the game folder, or the player's own unpacked firmware dump near `prod.keys` (step 2), then build again. |
+| `个系统字体文件（.bfttf），游戏要 6 个` | Kirby Star Allies' fonts folder is incomplete: delete the folder the message names (it lies in the backend's prepared data) and build again. |
 | `这些卡带 / 固件里没取到系统字体（密钥太旧，或文件损坏）` | The keys predate that card or firmware, or the file is damaged: the player makes a new `prod.keys` dump on their own console after updating it, or makes a fresh dump of the card or firmware. |
 | `还没有参考仓库 totk-android`, `参考仓库 totk-android 不在固定提交`, `检查参考仓库 totk-android 失败` | `python nx2h.py setup --fix`. Ask before anything discards local changes in that checkout. |
 | `软件包自带的参考仓库 totk-android 缺失或不完整` | The full package's own copy is damaged or incomplete: the player unpacks their copy of the package again, completely, in the same place, or downloads it again from this repository's Releases page; never look for one anywhere else. |
@@ -311,12 +340,19 @@ the build.
 | `Docker 镜像 <image> 建了 <N> 次都没成功`, `Docker 镜像 <image> 从 <N> 个下载源都没拉下来`, or a step whose log ends in download errors | The network: run again once it works (finished steps are skipped). A proxy for Docker is the player's setting in Docker Desktop. |
 | `<step> 失败（退出码 N），日志：<log file>` | Read the end of that log. With `hap 失败`, an SDK error means DevEco Studio's SDK is incomplete; a failed audit is never worked around: report it. |
 | `运行结束但没有产出预期的文件` | Read that step's log and run once more; if it happens again, report it. |
-| `里还有别的游戏文件，建不了硬链接` | The build needs that file in a folder of its own and could neither link nor copy it there: ask the player to put that file alone in a folder (or free space for the copy). |
-| `不是 v131072 的游戏文件` | Ocarina of Time's modules do not match: another version or a damaged NUP. The message names the unpacked folder to delete; then build with the right NUP. |
-| `要解开的 NUP 没找到` | The `.nup` is not in the folders given: pass the folder that holds it. |
-| `的 Python，本机的 Python 都装不上` | Ocarina of Time: no Python on this PC could install the packages the message names. The player installs Python 3.12 (`winget install -e --id Python.Python.3.12 --source winget`); then run the build again. |
+| `里还有别的游戏文件，建不了硬链接`, `里还有别的卡带镜像，建不了硬链接` | The build needs that file in a folder of its own and could neither link nor copy it there: ask the player to put that file alone in a folder (or free space for the copy). |
+| `不是 v131072 的游戏文件`, `不是 1.8.0（v917504）的游戏文件` | Ocarina of Time's or Mario Kart World's modules do not match: another version or a damaged NUP. The message names the unpacked folder to delete; then build with the right NUP. |
+| `不是 4.0.0（v327680）的星之卡比 新星同盟` | Kirby Star Allies' card holds other programs: another version or a damaged dump. What was read is deleted already; build with the player's own dump of the card that carries the 4.0.0 update. |
+| `里没有更新的程序：要的是含本体和 4.0.0 更新的卡带镜像（1G+1U）` | That card image holds no update: Kirby Star Allies needs the 1G+1U card with the 4.0.0 update. |
+| `要解开的 NUP 没找到`, `打包 RomFS 要核对 NUP 里记的文件哈希，NUP 没找到` | The `.nup` is not in the folders given: pass the folder that holds it. |
+| `要读的卡带镜像没找到`, `要合并的卡带镜像没找到` | Kirby Star Allies' card image is not in the folders given: pass the folder that holds it. |
+| `merge 失败（退出码 N）` with `合并要先从 GitHub 取 hactool 源码编译、从 Python 包源装几个包：多半是网络问题` under it | Kirby Star Allies' merge could not download hactool's source or its Python packages: the network. Run again once it works (finished steps are skipped). |
+| `merge 失败（退出码 N）` with `合并出的 RomFS 和移植时记录的 4.0.0 不一致，或 hactool 校验卡带没通过` under it | The card image is incomplete or damaged, or `prod.keys` is too old: the player dumps the card again on their own console (or makes a new `prod.keys` dump after updating it). Never touch the backend's expected hashes. |
+| `测试时补翻的`, `着色器种子的变体没有补齐`, `着色器种子的报告（seed-build/seed-report.json）和 seed.vkpack 对不上` | Mario Kart World's or Kirby Star Allies' seed is incomplete (variants found in testing are missing from it, or its report does not match the pack): read the end of the `seed` log, then repeat the build (the seed is made anew). If it fails the same way again, report it. |
+| `后端不完整，请用完整的 NX2Harmony 软件包` | A file of the Mario Kart World or Kirby Star Allies backend is missing: as in step 1, "The backends". |
+| `的 Python，本机的 Python 都装不上` | Ocarina of Time, Mario Kart World or Kirby Star Allies: no Python on this PC could install the packages the message names. The player installs Python 3.12 (`winget install -e --id Python.Python.3.12 --source winget`); then run the build again. |
 | `抽出着色器要用 zstd 程序` | `setup --fix` (winget `Meta.Zstandard`), then build again. |
-| `缺 nxnative 仓库` | Ocarina of Time needs nxnative (step 1). |
+| `缺 nxnative 仓库` | Ocarina of Time, Mario Kart World and Kirby Star Allies need nxnative (step 1). |
 | `编译 libopus 需要 PowerShell 7` | `setup --fix` (winget `Microsoft.PowerShell`). |
 | `HarmonyOS SDK 不完整（缺 sysroot` | Open DevEco Studio once and let the SDK download finish. |
 | `spirv-val 校验：`, `个翻译容器失败`, `抽出着色器时有` | Ocarina of Time's shader steps: read that step's log, then repeat the build (the modules set aside are translated anew). |

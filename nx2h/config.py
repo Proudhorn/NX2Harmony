@@ -65,7 +65,8 @@ def _default_backend(folder: str) -> Path:
     return next((d / folder for d in here if (d / folder).is_dir()), APP_DIR / "backends" / folder)
 
 
-DEFAULT_BACKENDS = {"totk_v143": "NativeGames-harmonyos", "za_202": "LZA", "oot_v131072": "OOT"}
+DEFAULT_BACKENDS = {"totk_v143": "NativeGames-harmonyos", "za_202": "LZA", "oot_v131072": "OOT", "mkw_v917504": "MKW",
+                    "ksa_v327680": "KSA"}
 
 
 def backend_dirs() -> list:

@@ -1,0 +1,15 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+// An early return and then a workgroup barrier at the top level (the form vk_shader.c spirv_barrier_safe_returns gives
+// the barrier to, or moves the barrier up for); c0.p.x is not a multiple of 64, so the last workgroup has returned threads.
+#include "common.glsl"
+void main() {
+    spill_begin();
+    uint t = gl_LocalInvocationID.x, g = gid();
+    if (g >= c0.p.x) return;
+    for (uint k = 0u; k < SLOT; k += 3u) SM(t * SLOT + k) = hash(g ^ (k << 8)) + inp(t + k);
+    BARRIER();
+    uint nb = (t + 1u) & 63u, ng = g - t + nb, acc = 0u;
+    if (ng < c0.p.x) for (uint k = 0u; k < SLOT; k += 3u) acc = acc * 5u + SM(nb * SLOT + k);   // a neighbour that did not return
+    o.w[g * 4u] = acc; o.w[g * 4u + 1u] = SM(t * SLOT); o.w[g * 4u + 2u] = ng; o.w[g * 4u + 3u] = hash(acc);
+}

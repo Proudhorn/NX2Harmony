@@ -99,3 +99,7 @@ baf2beef51bf101caa51fb7479c9ebb8737cbb54500058360ea3bec647bd8403	LZA, NativeGame
 65d3a93f4a45cdb6d2315a14aefedcfc6c5b9cd7e3488cb370a07d76628c0836	LZA, NativeGames-harmonyos, OOT: entry/.../media/ic_volume.svg	UI glyph drawn by tools/ui_icons.py (white shape)
 e8e80e79fb6d5ecea34946214f3656579078a483dee40674a6d6a46a787b3f47	LZA, NativeGames-harmonyos, OOT: entry/.../media/ic_warning.svg	UI glyph drawn by tools/ui_icons.py (white shape)
 013eea9339301bcacc802974e1b5aa7c20295ebb67c6c8ecb39f87452498d1f3	NativeGames-harmonyos: AppScope/.../app_icon.svg	geometric "M" mark on dark blue
+a753a2df990c501ca52d6c96499391509a80388197030bc098df6831b56679bf	MKW, KSA: entry/.../media/ic_accel.svg	UI glyph of the on-screen accelerate button (white shape)
+f0054bd07788de475afd11bb0f70489d4015659b75697bdb8c93657ad2c45be3	MKW, KSA: entry/.../media/ic_brake.svg	UI glyph of the on-screen brake button (white shape)
+1721813e12d256290e41ce3055c543c4208a0f4ae91927cf6a434cd48fdbd10f	MKW, KSA: entry/.../media/ic_drift.svg	UI glyph of the on-screen drift button (white shape)
+34070fdca44a7aab3d9d6597f011722dd0c81bbb42f8af2e980564bf60140e0d	MKW, KSA: entry/.../media/ic_pause.svg	UI glyph of the on-screen pause button (white shape)

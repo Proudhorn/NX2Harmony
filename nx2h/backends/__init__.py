@@ -2,11 +2,16 @@
 the phone with the game data next to it. Stage A wraps the pipelines the two HarmonyOS ports already have."""
 
 BACKENDS = {"totk_v143": "nx2h.backends.totk_v143", "za_202": "nx2h.backends.za_202",
-            "oot_v131072": "nx2h.backends.oot_v131072"}
+            "oot_v131072": "nx2h.backends.oot_v131072", "mkw_v917504": "nx2h.backends.mkw_v917504",
+            "ksa_v327680": "nx2h.backends.ksa_v327680"}
 # what doctor.py checks to know a backend's project is there, and where to get it
 MARKERS = {"totk_v143": ("native-harmonyos/prepare_v143.py", "NativeGames-harmonyos"),
            "za_202": ("native-harmonyos/za/rewrite_za.py", "LZA"),
-           "oot_v131072": ("native-harmonyos/oot/rewrite_oot.py", "OOT")}   # as the OOT backend's docs/DESIGN-OOT.md names it
+           "oot_v131072": ("native-harmonyos/oot/rewrite_oot.py", "OOT"),   # as the OOT backend's docs/DESIGN-OOT.md names it
+           # Mario Kart World and Kirby Star Allies descend from the OoT backend (Kirby from Mario Kart World): their
+           # folders also hold oot/rewrite_oot.py, and Kirby's the mkw/ scripts, so each is marked by its own rewriter
+           "mkw_v917504": ("native-harmonyos/mkw/rewrite_mkw.py", "MKW"),
+           "ksa_v327680": ("native-harmonyos/ksa/rewrite_ksa.py", "KSA")}
 
 
 def load(name: str):
@@ -18,6 +23,10 @@ def load(name: str):
         from . import za_202 as m
     elif name == "oot_v131072":
         from . import oot_v131072 as m
+    elif name == "mkw_v917504":
+        from . import mkw_v917504 as m
+    elif name == "ksa_v327680":
+        from . import ksa_v327680 as m
     else:
         raise KeyError(name)
     return m.Backend

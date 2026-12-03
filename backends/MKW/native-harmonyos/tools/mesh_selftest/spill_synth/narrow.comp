@@ -1,0 +1,25 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+// Narrow stores as the translator writes STS.U8 (a compare-and-swap loop on the whole word, PR HelperFunctionManager
+// dmsh_shared_store8): four threads store the four bytes of one word, then the words are read back after a barrier.
+#include "common.glsl"
+void store8(uint word, uint byte_i, uint v) {
+    uint sh = byte_i * 8u, m = 0xffu << sh, old = SM(word);
+    for (;;) {
+        uint prev = atomicCompSwap(SM(word), old, (old & ~m) | ((v & 0xffu) << sh));
+        if (prev == old) break;
+        old = prev;
+    }
+}
+void main() {
+    spill_begin();
+    uint t = gl_LocalInvocationID.x, g = gid();
+    for (uint k = t; k < SIZE; k += 64u) SM(k) = 0u;
+    BARRIER();
+    uint n = min(c0.p.y, SLOT);
+    for (uint k = 0u; k < n; k++) store8((t >> 2) * SLOT + k, t & 3u, hash(g * 31u + k) ^ inp(g + k));
+    BARRIER();
+    uint acc = 0u;
+    for (uint k = 0u; k < n; k++) acc = acc * 7u + SM((((t + 4u) & 63u) >> 2) * SLOT + k);
+    o.w[g * 4u] = acc; o.w[g * 4u + 1u] = SM((t >> 2) * SLOT); o.w[g * 4u + 2u] = SM(t); o.w[g * 4u + 3u] = n;
+}

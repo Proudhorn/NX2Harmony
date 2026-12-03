@@ -85,6 +85,8 @@ TOOLS_DOCKERFILE = (
     b"FROM nativegames-tools:1\n"
     b"RUN apt-get update && apt-get install -y --no-install-recommends spirv-tools glslang-tools"
     b" && rm -rf /var/lib/apt/lists/*\n")
+# a backend's Python modules in that image too (tools_py: the module to import, the pip requirement), added the same way
+TOOLS_PIP = b"ARG PIP_MIRROR=\nRUN pip3 install --no-cache-dir ${PIP_MIRROR:+--index-url \"$PIP_MIRROR\"} %s\n"
 INVALID_MAX = 0.05   # spirv-val may set aside this share of the seed (the hand run: 75 of 42,328)
 
 
@@ -368,9 +370,12 @@ class Backend(BaseBackend):
     def _d2r(self) -> bool:
         return self._ensure_image(D2R, self.root / "tools" / "docker" / "d2r.Dockerfile")
 
+    tools_py = ()   # (module, pip requirement) the image's python3 must import for this backend's steps
+
     def _has_tools(self) -> bool:
+        checks = [f"command -v {t}" for t in TOOLS] + [f"python3 -c 'import {m}'" for m, _ in self.tools_py]
         try:
-            r = proc.run(["docker", "run", "--rm", D2R, "sh", "-c", " && ".join(f"command -v {t}" for t in TOOLS)],
+            r = proc.run(["docker", "run", "--rm", D2R, "sh", "-c", " && ".join(checks)],
                          capture_output=True, text=True, errors="replace", timeout=300)
         except (OSError, subprocess.SubprocessError):
             return False
@@ -386,14 +391,19 @@ class Backend(BaseBackend):
         if not self._d2r():
             return False
         if not self._has_tools():
-            self.ev.say(f"    给 {D2R} 加上 spirv-tools 和 glslang（时之笛的着色器步骤要用，只需一次）")
+            extra = " ".join(req for _, req in self.tools_py)
+            self.ev.say(f"    给 {D2R} 加上 spirv-tools 和 glslang" + (f"、{extra}" if extra else "")
+                        + f"（{self.name}的步骤要用，只需一次）")
             d = self.prep / "nx2h-stage" / "spirv-tools-image"
             d.mkdir(parents=True, exist_ok=True)
-            (d / "Dockerfile").write_bytes(TOOLS_DOCKERFILE)   # LF (Python 3.9's write_text has no newline=)
-            if self._run("image-spirv-tools", ["docker", "build", "-t", D2R, d])[0]:
+            # LF (Python 3.9's write_text has no newline=)
+            (d / "Dockerfile").write_bytes(TOOLS_DOCKERFILE + (TOOLS_PIP % extra.encode("ascii") if extra else b""))
+            pip = (mirrors.pip_attempts(self.ev.say) or [""])[0] if extra else ""
+            if self._run("image-spirv-tools", ["docker", "build", "-t", D2R]
+                         + (["--build-arg", f"PIP_MIRROR={pip}"] if pip else []) + [d])[0]:
                 return False
             if not self._has_tools():
-                self.ev.red(f"{D2R} 里还是没有 {' / '.join(TOOLS)}")
+                self.ev.red(f"{D2R} 里还是没有 {' / '.join(list(TOOLS) + [m for m, _ in self.tools_py])}")
                 return False
         self._tools_ok = True
         return True
@@ -669,7 +679,9 @@ class Backend(BaseBackend):
     def _from_backends(self, rel: str, lib: Path) -> bool:
         """artifacts/<rel> copied from another backend that has lib built (the same pinned sources)."""
         mine = self.root / "artifacts" / rel
-        for other in ("za_202", "totk_v143"):
+        for other in ("za_202", "totk_v143", "oot_v131072", "mkw_v917504", "ksa_v327680"):
+            if other == self.key:
+                continue
             theirs = config.backend_root(other) / "artifacts" / rel
             if not theirs.is_dir() or theirs.resolve() == mine.resolve():
                 continue
