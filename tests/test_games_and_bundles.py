@@ -36,14 +36,15 @@ class TempSettings(unittest.TestCase):
 
 
 class GamesTable(TempSettings):
-    def test_five_games_with_their_slugs_backends_and_statuses(self):
+    def test_six_games_with_their_slugs_backends_and_statuses(self):
         rows = {r["slug"]: r for r in config.games()}
-        self.assertEqual(set(rows), {"totk", "za", "oot", "mkw", "ksa"})
+        self.assertEqual(set(rows), {"totk", "za", "oot", "mkw", "ksa", "sw5"})
         expect = {"totk": ("0100F2C0115B6000", "totk_v143", "1.4.3", "已验证"),
                   "za": ("0100F43008C44000", "za_202", "2.0.2", "优化中"),
                   "oot": ("0400486024DEC000", "oot_v131072", "v131072", "优化中"),
                   "mkw": ("0400C3F00006E000", "mkw_v917504", "1.8.0", "优化中"),
-                  "ksa": ("01007E3006DDA000", "ksa_v327680", "4.0.0", "优化中")}
+                  "ksa": ("01007E3006DDA000", "ksa_v327680", "4.0.0", "优化中"),
+                  "sw5": ("010089A0117D4000", "sw5_v196608", "1.03", "优化中")}
         for slug, (title, backend, version, status) in expect.items():
             with self.subTest(slug=slug):
                 r = rows[slug]

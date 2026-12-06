@@ -1,0 +1,18 @@
+#version 450
+// Samurai Warriors 5 (P1b review of vk_res.c tbuf_as; overlay android/gfx/vk_tbuf_probe.h embeds this as
+// sw5_tbuf_probe_spv.h): a float declaration, as a translated KTGL shader may declare a list of 32-bit words, reads n
+// texels through a one-channel view (t1) and n words through a four-channel view (t4) of the same words, and writes their
+// bits back: o[i] = the bits of t1's texel i, o[n + i] = the bits of word i of t4 (texel i / 4, channel i % 4). Whether
+// they come back is what the view's format and the device do with denormals and NaN payloads in a float read.
+layout(local_size_x = 64) in;
+layout(set = 0, binding = 0) uniform samplerBuffer t1;
+layout(set = 0, binding = 1) uniform samplerBuffer t4;
+layout(std430, set = 0, binding = 2) writeonly buffer Out { uint o[]; };
+layout(push_constant) uniform P { uint n; } p;
+void main() {
+    uint i = gl_GlobalInvocationID.x;
+    if (i >= p.n) return;
+    o[i] = floatBitsToUint(texelFetch(t1, int(i)).x);
+    vec4 v = texelFetch(t4, int(i / 4u));
+    o[p.n + i] = floatBitsToUint(v[i % 4u]);
+}

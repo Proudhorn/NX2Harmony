@@ -19,6 +19,7 @@ body:
         - "Pokémon Legends: Z-A 2.0.2, Switch 2 Edition / 宝可梦传说 Z-A 2.0.2（Switch 2 Edition）"
         - "Mario Kart World 1.8.0, Switch 2 / 马力欧赛车世界 1.8.0（Switch 2）"
         - "Kirby Star Allies 4.0.0 / 星之卡比 新星同盟 4.0.0"
+        - "Samurai Warriors 5 1.03 / 战国无双 5 1.03"
     validations:
       required: true
   - type: dropdown

@@ -9,5 +9,6 @@ LZA	za_202	LZA working folder (unpublished)	snapshot-af0118501f115c11	2026-11-18
 MKW	mkw_v917504	MKW (git project)	9935e6ec3e20409b729621a7f1b217d17ae6294a	2026-12-03	patches/MKW.patch
 NativeGames-harmonyos	totk_v143	NativeGames-harmonyos (git project)	6960ae7a0d9c531e19c61b2a85d5bd9ec78f615c	2026-11-18	patches/NativeGames-harmonyos.patch
 OOT	oot_v131072	OOT working folder (unpublished)	snapshot-ed26f5ae7189a303	2026-11-18	patches/OOT.patch
-nxnative	oot_v131072,mkw_v917504,ksa_v327680	https://github.com/seedds/nxnative	028a26319eae744d9c1ad90406624ae384a4c857	2026-11-18	-
+SW5	sw5_v196608	SW5 (git project)	a9756e74cbec7b4f5158769eba2c4241674cba4d	2026-12-06	patches/SW5.patch
+nxnative	oot_v131072,mkw_v917504,ksa_v327680,sw5_v196608	https://github.com/seedds/nxnative	028a26319eae744d9c1ad90406624ae384a4c857	2026-11-18	-
 totk-android	*	https://github.com/AurelioB/totk-android	e3c915fc1bb684fae5140c540dc69e44cfb14e77	2026-11-18	-

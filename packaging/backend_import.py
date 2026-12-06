@@ -8,7 +8,7 @@
 Without --rev an import takes a git project's HEAD; --save-patch and --check take the commit backends/SOURCES.tsv
 records (what was imported), and refuse a working folder that is no longer the recorded snapshot.
 
-<backend> is a games.tsv backend name (totk_v143, za_202, oot_v131072, mkw_v917504, ksa_v327680); its copy here is backends/<folder>, the folder
+<backend> is a games.tsv backend name (totk_v143, za_202, oot_v131072, mkw_v917504, ksa_v327680, sw5_v196608); its copy here is backends/<folder>, the folder
 nx2h/backends MARKERS names. Game work belongs to the backend's own project; NX2Harmony only takes its results in,
 with NX2's own changes kept in backends/patches/<folder>.patch for that project to take over. The patches stay on
 the maintainer's PC (ignored by git): they quote the project's original lines, which can name the PC they were
@@ -74,6 +74,9 @@ DEV_ONLY = {
             "native-harmonyos/mkw/flicker/"),
     "KSA": ("docs/", "native-harmonyos/mkw/review/", "native-harmonyos/mkw/design-scripts/",
             "native-harmonyos/mkw/flicker/"),
+    "SW5": ("docs/", "native-harmonyos/mkw/review/", "native-harmonyos/mkw/design-scripts/",
+            "native-harmonyos/mkw/flicker/", "native-harmonyos/sw5/p3-controls/", "native-harmonyos/sw5/selftest/",
+            "tests/host/run_sw5_"),
 }
 GIT = ["git", "-c", "core.autocrlf=false", "-c", "core.safecrlf=false", "-c", "core.quotepath=false",
        "-c", "diff.noprefix=false", "-c", "diff.mnemonicPrefix=false"]

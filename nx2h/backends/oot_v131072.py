@@ -679,7 +679,7 @@ class Backend(BaseBackend):
     def _from_backends(self, rel: str, lib: Path) -> bool:
         """artifacts/<rel> copied from another backend that has lib built (the same pinned sources)."""
         mine = self.root / "artifacts" / rel
-        for other in ("za_202", "totk_v143", "oot_v131072", "mkw_v917504", "ksa_v327680"):
+        for other in ("za_202", "totk_v143", "oot_v131072", "mkw_v917504", "ksa_v327680", "sw5_v196608"):
             if other == self.key:
                 continue
             theirs = config.backend_root(other) / "artifacts" / rel

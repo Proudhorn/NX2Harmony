@@ -1,0 +1,6 @@
+# Mario Kart World 1.8.0 (mkw917504): variants translated after the full first pass (mkw_seed.py --variants), as
+# oot131072-variants.tsv. variant <TAB> stage <TAB> answers as its .vv row has them (vk_reflect.flat_deps) [<TAB> sha1].
+# dcb0504c844f1ecc (DrivePassShaderDefault) writes an R8Uint target (NXMKW README.md:28; docs/design/P2-shaders.md 5.7):
+# the default request's answers with fout:0=uint. The suffix is not the device's (that hashes its whole bind state); it is
+# prepare_shader_seed.suffix() of these answers: the runtime picks a variant by its .vv row (vk_shader.c deps_match).
+dcb0504c844f1ecce1a8f66957fc2c7fa06c80a91a262aac049578a038d8a40b-74e654c85faa	ps	fout:0=uint

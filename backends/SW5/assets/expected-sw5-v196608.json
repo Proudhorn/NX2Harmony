@@ -1,0 +1,167 @@
+{
+  "title": "010089A0117D4000",
+  "update_title": "010089A0117D4800",
+  "name": "Samurai Warriors 5 (\u6226\u56fd\u7121\u53cc\uff15)",
+  "version": "v196608",
+  "display_version": "1.03",
+  "sdk": "10.6.0",
+  "languages": [
+    "Japanese",
+    "TraditionalChinese"
+  ],
+  "note": "Recorded from the base card image and the 1.03 update NSP (decompressed from the NSZ with nsz -D, hash-verified) by native-harmonyos/sw5/inspect_sw5.py; romfs by merge_sw5.sh.",
+  "program_nca": {
+    "base": "68b298826c6cb3cceb426d74c1fe2034.nca",
+    "update": "7ddcd61bd19bd66fb90b9b1a5df5ab11.nca"
+  },
+  "exefs_sha256": {
+    "main": "3b444ec43a83e6b6393e0e5e220fb72d6981d12364d7eb95ee95efc8153b3fc6",
+    "main.npdm": "d674b8c3ae986d2c5040f10d85bbc4c08e7e6564a464c2fc253e50bf39cb19d5",
+    "rtld": "e1b018d97186c07e69d1203326183dddcd575af8fe192433b848c30ca650eb82",
+    "sdk": "a8f7c77b308402da56a63b82d1e654b3bbe40c411fa6ec3b8c008f4a5493162c",
+    "subsdk0": "3636ab0ecaf516798c2d873769e78b67288967dab64138c1240652250452d86d",
+    "subsdk1": "42e72617224ce8a3a32fdbe64b7bb08acb1e60dc8e6b1ef627e958443775a56f"
+  },
+  "base_exefs_sha256": {
+    "main": "35c9c5b869504ab646bf3e12ff8a62a0bfb0ba5fa6488f7f23d7bcbaa58c1519",
+    "main.npdm": "4ec2e7a93e3f05fcc34e76dcf47248d50737414d85e639c03f608cb8f87bf637",
+    "rtld": "e1b018d97186c07e69d1203326183dddcd575af8fe192433b848c30ca650eb82",
+    "sdk": "a8f7c77b308402da56a63b82d1e654b3bbe40c411fa6ec3b8c008f4a5493162c",
+    "subsdk0": "3636ab0ecaf516798c2d873769e78b67288967dab64138c1240652250452d86d",
+    "subsdk1": "42e72617224ce8a3a32fdbe64b7bb08acb1e60dc8e6b1ef627e958443775a56f"
+  },
+  "nacp_sha256": "71b865ba6a4b99e70450abbe0dc2da0b73df3ec60f477b4b69b152f596d0f17e",
+  "modules": [
+    "main",
+    "subsdk0",
+    "subsdk1",
+    "sdk"
+  ],
+  "build_id": {
+    "main": "9b7a3ac5af1a3b0df6aa1242be1fd43e",
+    "subsdk0": "b7b77217cbf6b12d160220bbb766f8cc",
+    "subsdk1": "c68642470498a189e65f3f745db5b502",
+    "sdk": "bbc88b74cd99a89dda01ee7be4691612"
+  },
+  "image": {
+    "main": {
+      "text": 21345760,
+      "rodata": 9458132,
+      "data": 1434144,
+      "bss": 6925792,
+      "size": 39170048
+    },
+    "subsdk0": {
+      "text": 5637280,
+      "rodata": 2887640,
+      "data": 937432,
+      "bss": 8744,
+      "size": 9474048
+    },
+    "subsdk1": {
+      "text": 3492064,
+      "rodata": 2159740,
+      "data": 198416,
+      "bss": 1161456,
+      "size": 7016448
+    },
+    "sdk": {
+      "text": 5790016,
+      "rodata": 6918560,
+      "data": 405568,
+      "bss": 683968,
+      "size": 13803520
+    }
+  },
+  "npdm": {
+    "address_space": "39-bit",
+    "system_resource_size": 0,
+    "main_thread_priority": 44,
+    "main_thread_core": 0,
+    "main_thread_stack": 1048576
+  },
+  "rewritten_sha256": {
+    "main.patched.bin": "bf9a2f55149ff7b1d27dff3f778e08dff64c61b6672c2930a8da5cdd26918e0f",
+    "subsdk0.patched.bin": "7497b9b06cad12978ce63d6666340c1df4e70944be0adbfc9eb972d100b57742",
+    "subsdk1.patched.bin": "2255d66f5f123721d6426f5269d6690ca1548944ff04f4e8024fb1149ce51631",
+    "sdk.patched.bin": "baf6ed34b3e458cf381e36ab5efaf91d6a8312ae4670dd87fcf61e56634ea68c"
+  },
+  "romfs": {
+    "romfs_size": 9910440476,
+    "romfs_sha256": "c3a013c194ca108e9b92594f038e12385361bccbd856495c54ba22c2b16d2d4e",
+    "files": 141
+  },
+  "notes": [
+    "romfs: recorded by merge_sw5.sh from a verified BKTR merge (all six IVFC levels)"
+  ],
+  "shaders": {
+    "note": "Seed step S1's expected values (docs/DESIGN-SW5.md 7.1, 7.3; review p0-shaders.md 2.3, 3). keys: 64-hex runtime keys (vk_shader.c: sha256(control[0:ctl_key_len] + code[0:control+0x704])); sorted_keys_sha256: the keys sorted, one a line, each line ended by a newline; sorted_prefix16_sha256: the same of their 16-hex prefixes (nxnative's keys); containers: GLSLC outputs by container (the _S2G3000 entries are all in system.rdb.bin; _DOK0000 by data file group); aoc_overlap16: 16-hex keys also in nxnative's AoC shader_map.tsv (028a263). gpu_code_versions: added from sw5_seed.py S1's first full run (gate 10): a record of that run, not an independent value (independent are only the bound 1.16 and header = control). rdb_index (gate 11, review of track p3): the RDB indexes' records (p0-shaders.md 2.1: 134,806), the _S2G3000 / _DOK0000 records by index (p0-shaders.md 2.3 and its rdb.json: system 27,644 G2S and 33 DOK, KIDSSystemResource 6,135 DOK) and the _S2G3000 / _DOK0000 data entries no record locates (KIDS 6,174 data entries less 6,135 records = 39; no other).",
+    "keys": 43406,
+    "by_stage": {
+      "cs": 281,
+      "gs": 2,
+      "ps": 39283,
+      "vs": 3840
+    },
+    "sorted_keys_sha256": "295818eb4acaee6d028b3608e87041bf35417a2ee280080d32648f262431bf12",
+    "sorted_prefix16_sha256": "c4a4e18345b4f3a5a0f3ee0c714ac8bbb50446f0d7d08f6898a2f3c5de33d60c",
+    "glslc_outputs": 117978,
+    "containers": {
+      "_S2G3000": {
+        "entries": 27644,
+        "with_outputs": 27644,
+        "outputs": 117604,
+        "keys": 43211
+      },
+      "_DOK0000 system": {
+        "entries": 33,
+        "with_outputs": 1,
+        "outputs": 256,
+        "keys": 78
+      },
+      "_DOK0000 kids": {
+        "entries": 6174,
+        "with_outputs": 0,
+        "outputs": 0,
+        "keys": 0
+      },
+      "main": {
+        "outputs": 118,
+        "keys": 117
+      }
+    },
+    "aoc_overlap16": 32602,
+    "gpu_code_versions": {
+      "note": "Gate 10 (design 7.3, S14): every GLSLC output's GPU code version, GLSLCversion at output header +0x10 (API major / minor, GPU code major / minor at +0x18 / +0x1c, package; nxnative dm/host/hle_glslc.c:26), equal to its control section's +0x4 / +0x8 in all 117,978; outputs and unique keys by version. Newest 1.16 (the host answers 0x2E = 1, 0x30 = 16); oldest 1.9 (the 3 keys whose control length is 0x7d1).",
+      "outputs": {
+        "1.15": 17308,
+        "1.16": 100667,
+        "1.9": 3
+      },
+      "keys": {
+        "1.15": 11695,
+        "1.16": 31708,
+        "1.9": 3
+      },
+      "newest": "1.16",
+      "oldest": "1.9"
+    },
+    "rdb_index": {
+      "records": 134806,
+      "shader_records": {
+        "dok": {
+          "KIDSSystemResource": 6135,
+          "system": 33
+        },
+        "g2s": {
+          "system": 27644
+        }
+      },
+      "unreferenced": {
+        "dok": {
+          "KIDSSystemResource": 39
+        }
+      }
+    }
+  }
+}

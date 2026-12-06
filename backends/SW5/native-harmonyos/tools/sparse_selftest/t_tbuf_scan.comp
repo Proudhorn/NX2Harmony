@@ -1,0 +1,23 @@
+#version 450
+#extension GL_EXT_samplerless_texture_functions : require
+// T14.1 (t_tbuf_fmt.c): texel buffers of every form vk_spirv_texel_classes must class, and bindings it must leave alone.
+//   binding 0 samplerBuffer (float), 1 usamplerBuffer (uint), 2 isamplerBuffer (sint), 3 sampler2D (no texel buffer),
+//   4 uimageBuffer (storage, uint), 5 itextureBuffer (separate, sint), 6 in set 2 (not set 0: left), 7 an array of
+//   samplerBuffer (float), 8 a storage buffer (left), 9 iimageBuffer (storage, sint), 10 textureBuffer (float)
+layout(local_size_x = 1) in;
+layout(set = 0, binding = 0) uniform samplerBuffer tf;
+layout(set = 0, binding = 1) uniform usamplerBuffer tu;
+layout(set = 0, binding = 2) uniform isamplerBuffer ti;
+layout(set = 0, binding = 3) uniform sampler2D notbuf;
+layout(set = 0, binding = 4, r32ui) uniform readonly uimageBuffer iu;
+layout(set = 0, binding = 5) uniform itextureBuffer sep;
+layout(set = 2, binding = 6) uniform usamplerBuffer other_set;
+layout(set = 0, binding = 7) uniform samplerBuffer arr[3];
+layout(std430, set = 0, binding = 8) buffer Out { uint o[]; };
+layout(set = 0, binding = 9, r32i) uniform readonly iimageBuffer ii;
+layout(set = 0, binding = 10) uniform textureBuffer sepf;
+void main() {
+    o[0] = floatBitsToUint(texelFetch(tf, 0).x) + texelFetch(tu, 0).x + uint(texelFetch(ti, 0).x) + floatBitsToUint(textureLod(notbuf, vec2(0), 0).x);
+    o[1] = imageLoad(iu, 0).x + uint(texelFetch(sep, 0).x) + texelFetch(other_set, 0).x + floatBitsToUint(texelFetch(arr[1], 0).x);
+    o[2] = uint(imageLoad(ii, 0).x) + floatBitsToUint(texelFetch(sepf, 0).x);
+}

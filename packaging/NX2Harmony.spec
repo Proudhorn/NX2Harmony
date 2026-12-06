@@ -16,7 +16,7 @@ a = Analysis(
            (str(root / "nx2h" / "vendor" / "switchfs" / "LICENSE"), "nx2h/vendor/switchfs"),
            (str(root / "nx2h" / "vendor" / "nxnative-LICENSE"), "nx2h/vendor")],
     hiddenimports=["nx2h.app", "nx2h.cli", "nx2h.backends.totk_v143", "nx2h.backends.za_202", "nx2h.backends.oot_v131072",
-                   "nx2h.backends.mkw_v917504", "nx2h.backends.ksa_v327680", "nx2h.backends.common", "nx2h.bundle", "nx2h.signing", "nx2h.agc", "nx2h.fonts", "nx2h.vendor.switchfs.extract_app_icon",
+                   "nx2h.backends.mkw_v917504", "nx2h.backends.ksa_v327680", "nx2h.backends.sw5_v196608", "nx2h.backends.common", "nx2h.bundle", "nx2h.signing", "nx2h.agc", "nx2h.fonts", "nx2h.vendor.switchfs.extract_app_icon",
                    "nx2h.vendor.switchfs.extract_exefs", "nx2h.vendor.switchfs.extract_romfs",
                    "nx2h.vendor.switchfs.extract_shared_fonts", "cryptography.hazmat.primitives.ciphers", "cryptography.hazmat.primitives.ciphers.aead"],
     excludes=["tkinter", "PySide6.QtNetwork", "PySide6.QtQml", "PySide6.QtQuick", "PySide6.QtOpenGL",

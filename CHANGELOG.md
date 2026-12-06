@@ -4,6 +4,17 @@
 
 版本号格式：主版本.次版本.修订。每个版本注明它能构建的游戏版本（见 `games.tsv`）。
 
+## 0.3.0 · 2026-12-06 · 新增战国无双 5
+
+- **能一键构建的游戏多了一个，是“优化中”**：**战国无双 5 1.03**（`010089A0117D4000`，更新 `010089A0117D4800` v196608；后端 `sw5_v196608`，文件夹 `backends/SW5`）。用本体的卡带镜像（`.xci`，文件名里要有 `[010089A0117D4000]`）、1.03 更新（`.nsz` 或 `.nsp`，文件名带 `[v196608]` 或不带版本；别的版本会被拒绝，并说出找到的是哪个版本）加 `prod.keys`。`.nsz` 在构建里用 NSZ 带哈希校验的 NCA 转换解压，有 [CORRUPTED] 的 NCA 就失败。有几张卡带镜像时，按卡带里的内容认出原版那张来用，改过的 MOD 卡带不用。系统字体从原版卡带镜像里取（它的更新分区带着全部五个字体 title），也可以从你主机导出的固件或另一张卡带取。它是 Switch 1 游戏，沿用星之卡比的主机层，适配层是 `ksa_v327680` 的子类。只在 20 GB 内存的手机（SGU-AL10）上测试过，战斗中约 30 帧，激烈的战斗里降到约 21 帧；任何手机都能装，内存比测试机少时，构建在签名前提示一句“运行中可能因内存不足闪退”，然后照常构建和安装。`.xcz` 和 eShop 版 `.nsp` / `.nsz` 的本体还不支持。
+- **改写照移植时的做法跑等价检查**：和马力欧赛车世界、星之卡比不同，战国无双 5 的改写在玩家电脑上也跑模拟器等价检查（四个模块共几分钟），工具镜像 `nativegames-tools:1` 里没有 unicorn 时先给它加上；改写出的映像哈希同样必须与移植时记录的一致。
+- **着色器种子在电脑上从头构建**（约 40 分钟），含 texbuf、整数顶点输入的变体和测试时从手机补翻的变体，构建会核对清单里的每个变体都进了种子。种子的清点用 nxnative 的 shader_split.py 读游戏的着色器，并按 nxnative 里塞尔达无双 灾厄启示录的档案（`dm/games/01002B00111A2000`，同一个 KTGL 引擎）核对，所以战国无双 5 也要用 nxnative；完整包里的 nxnative 多带了这份档案。种子构建用自己的 Docker 卷 `sw5-seed-nx2h`（约 21 GB），用完就删。
+- **BC 纹理包在电脑上事先转好**（`bcpack.py build`，约 3.9 GB），手机玩的时候就不用再转换 BC 纹理。它要和测试时的那份逐字节相同；自检全部通过、只是字节不同时（新版工具镜像里的编译器可能选出别的 ETC2 块），照常使用，并提示一句它的 SHA-256；自检没通过就停下。
+- **空间**：后端所在盘第一次构建约要 45 GB 空闲；Docker 所在的盘还要放得下合并时 16 GB 卡带的副本（卷 `nx2h-sw5-xci`，合并完就删）和种子的卷。手机上约占 21 GB（RomFS 约 9.9 GB，BC 纹理包约 3.9 GB，加上种子和其他）。
+- **在手机上**：进战斗的读盘要几分钟；推送后的第一次启动要花约 2 分钟检查 RomFS；新关卡里种子还缺的着色器在玩的时候由手机翻译，第一次可能闪过黑色的轮廓或剪影。
+- **后端导入**：`packaging/backend_import.py` 同样不导入 SW5 工程的开发记录（`docs/`，`native-harmonyos/mkw/` 下的 `review/`、`design-scripts/`、`flicker/`，`native-harmonyos/sw5/` 下的 `p3-controls/`、`selftest/`，以及 `tests/host/run_sw5_*`）。
+- 安装说明、工作原理、AI 安装说明、README、`backends/README.md` 和 `THIRD_PARTY_NOTICES.md` 加上了这个游戏：需要的文件和文件名、磁盘和手机空间、`--game` 的 title ID，以及它的报错。
+
 ## 0.2.0 · 2026-12-03 · 新增马力欧赛车世界和星之卡比 新星同盟
 
 - **能一键构建的游戏多了两个，都是“优化中”**：
@@ -58,6 +69,17 @@
 ## English
 
 Versions are major.minor.patch. Each names the game versions it can build (see `games.tsv`).
+
+### 0.3.0 · 2026-12-06 · Samurai Warriors 5
+
+- **One more game builds in one click, Being optimized**: **Samurai Warriors 5 1.03** (`010089A0117D4000`, update `010089A0117D4800` v196608; backend `sw5_v196608`, folder `backends/SW5`). From the card image of the base game (`.xci`, with `[010089A0117D4000]` in its file name), the 1.03 update (`.nsz` or `.nsp`, with `[v196608]` or no version tag in its file name; another version is refused and named) and `prod.keys`. An `.nsz` is decompressed inside the build with NSZ's hash-verified NCA conversion, and a [CORRUPTED] NCA fails it. Of several card images the original one is recognized by its contents and taken; modded (MOD) copies are not used. The system fonts come from the original card image (its update partition carries all five font titles), or from firmware dumped from your own console or another card. A Switch 1 game on Kirby Star Allies' host: its adapter is a subclass of Kirby's. Tested only on a phone with 20 GB of memory (SGU-AL10), about 30 fps in battle, dipping to about 21 in heavy fights. Any phone can install it: on a phone with less memory than the tested one the build says before signing that the game may close itself while running when memory runs short, then builds and installs as usual. An `.xcz` and an eShop `.nsp` / `.nsz` base are not supported yet.
+- **The rewrite runs the equivalence check, as the port did**: unlike Mario Kart World and Kirby Star Allies, Samurai Warriors 5's rewrite runs the emulator equivalence check on the player's PC too (several minutes for the four modules), and unicorn is added to the tools image `nativegames-tools:1` when it lacks it; the rewritten images must match the hashes the port recorded as well.
+- **The shader seed is built on the PC from nothing** (about 40 minutes), with the texbuf and integer vertex-input variants and the variants the port filled from the phone in testing; the build checks that every listed variant is in the seed. The seed's inventory reads the shaders with nxnative's shader_split.py and checks them against nxnative's profile of Hyrule Warriors: Age of Calamity (`dm/games/01002B00111A2000`, the same KTGL engine), so Samurai Warriors 5 uses nxnative too, and the full package's nxnative carries that profile. The seed run works on a Docker volume of its own, `sw5-seed-nx2h` (about 21 GB), removed at the end.
+- **An offline BC texture pack made on the PC** (`bcpack.py build`, about 3.9 GB), so the phone does not convert BC textures while playing. It must come out byte for byte as the tested pack; when its self-checks all pass but the bytes differ (a compiler in a newer tools image may pick other ETC2 blocks), it is used, with a note naming its SHA-256; failed self-checks stop the build.
+- **Space**: a first build needs about 45 GB free on the backend's drive; Docker's drive also needs room for the merge's copy of the 16 GB card (the volume `nx2h-sw5-xci`, removed after the merge) and the seed's volume. On the phone it takes about 21 GB (the RomFS about 9.9 GB, the BC pack about 3.9 GB, the seed and the rest).
+- **On the phone**: loading a battle takes a few minutes; the first start after a push spends about 2 minutes checking the RomFS; shaders a new stage still misses are translated on the phone while you play, and a brief black outline or silhouette can show the first time.
+- **Backend import**: `packaging/backend_import.py` leaves out the SW5 project's development records as well (`docs/`, `review/`, `design-scripts/` and `flicker/` under `native-harmonyos/mkw/`, `p3-controls/` and `selftest/` under `native-harmonyos/sw5/`, and `tests/host/run_sw5_*`).
+- The install guides, how it works, the AI install skill, the README, `backends/README.md` and `THIRD_PARTY_NOTICES.md` cover the game: the files and file names it takes, disk and phone space, its `--game` title ID and its error messages.
 
 ### 0.2.0 · 2026-12-03 · Mario Kart World and Kirby Star Allies
 

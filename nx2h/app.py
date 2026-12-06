@@ -35,7 +35,8 @@ NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 THEMES = {"0100F2C0115B6000": ("#3c6b4d", "#101614"), "0100F43008C44000": ("#3a5a8c", "#0f1220"),
           "0400486024DEC000": ("#3d6b34", "#10160e"),   # OOT GameProfile.ets accent #58B947, darkened
           "0400C3F00006E000": ("#8c2a36", "#180d0f"),   # MKW GameProfile.ets accent #E4002B, darkened
-          "01007E3006DDA000": ("#8c4a68", "#180e13")}   # KSA GameProfile.ets accent #FF6FAE, darkened
+          "01007E3006DDA000": ("#8c4a68", "#180e13"),   # KSA GameProfile.ets accent #FF6FAE, darkened
+          "010089A0117D4000": ("#8c3029", "#180e0d")}   # SW5 GameProfile.ets accent #E5483B, darkened
 
 QSS = """
 * { font-family: "Microsoft YaHei UI"; color: #ececf0; }

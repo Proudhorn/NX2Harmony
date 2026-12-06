@@ -1,0 +1,19 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+// Contiguous per-thread segments, dynamic indices (Mario Kart World's F2 family: "if (gid >= count) return;", then a
+// segment of the array per thread, its length from a constant buffer, no barrier).
+#include "common.glsl"
+void main() {
+    spill_begin();
+    uint t = gl_LocalInvocationID.x, g = gid();
+    if (g >= c0.p.x) return;
+    uint base = t * SLOT, n = min(c0.p.y, SLOT);
+    for (uint k = 0u; k < n; k++) SM(base + k) = hash(g * 977u + k) ^ inp(g + k);
+    uint acc = c0.p.z;
+    for (uint k = 0u; k < n; k++) {
+        uint j = inp(g * 7u + k) % n;              // a dynamic index inside the thread's own segment
+        acc = acc * 31u + SM(base + j);
+        SM(base + j) = acc ^ k;
+    }
+    o.w[g * 4u] = acc; o.w[g * 4u + 1u] = SM(base); o.w[g * 4u + 2u] = SM(base + n - 1u); o.w[g * 4u + 3u] = hash(acc + n);
+}

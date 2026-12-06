@@ -73,10 +73,11 @@ SOURCE_FILES = {"LICENSE", "THIRD_PARTY_NOTICES.md", ".gitignore", "hvigorfile.t
                 "code-linter.json5", "oh-package.json5", "oh-package-lock.json5"}
 # nxnative (seedds/nxnative, MIT): what the Ocarina of Time, Mario Kart World and Kirby Star Allies backends run
 # (shader_split.py and what it imports, the mesh stage, the Ampere Ryujinx the translator is built from, the games'
-# profiles: Kirby's shader seed checks its shader map and facts against nxnative's)
+# profiles: Kirby's shader seed checks its shader map and facts against nxnative's; Samurai Warriors 5's seed checks its
+# KTGL shaders against Hyrule Warriors: Age of Calamity's map, 01002B00111A2000, the same engine)
 NXNATIVE_PARTS = ["LICENSE", "README.md", "dm/gfx/tools", "dm/tools", "dm/games/game.py", "dm/games/profile_guess.py",
                   "dm/games/settings.py", "dm/games/0400486024DEC000", "dm/games/0400C3F00006E000",
-                  "dm/games/01007E3006DDA000", "dm/third_party/ryujinx",
+                  "dm/games/01007E3006DDA000", "dm/games/01002B00111A2000", "dm/third_party/ryujinx",
                   "dm/gfx/nvn/dmsh_abi.h"]   # dmsh_abi.py (imported by dmsh_meshstage.py) reads it
 # nxnative's prebuilt translator and SPIRV-Cross (.NET and native binaries without licence texts for what they bundle):
 # the Ocarina of Time backend builds its own (xlate/prepare_xlate_ns2.py, SPIRV-Cross in a container) and never runs them

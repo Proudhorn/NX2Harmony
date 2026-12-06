@@ -66,7 +66,7 @@ def _default_backend(folder: str) -> Path:
 
 
 DEFAULT_BACKENDS = {"totk_v143": "NativeGames-harmonyos", "za_202": "LZA", "oot_v131072": "OOT", "mkw_v917504": "MKW",
-                    "ksa_v327680": "KSA"}
+                    "ksa_v327680": "KSA", "sw5_v196608": "SW5"}
 
 
 def backend_dirs() -> list:

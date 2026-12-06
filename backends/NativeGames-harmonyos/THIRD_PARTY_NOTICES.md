@@ -45,7 +45,7 @@
 | Ryujinx 着色器编译器（totk-android 的 `vendor/ryujinx`，经它的 `totk_xlate`，在 .NET SDK 容器里构建） | 电脑上翻译着色器 | MIT |
 | SPIRV-Cross | 电脑上生成着色器种子 | Apache-2.0 |
 | SPIRV-Tools（spirv-val、spirv-opt）、glslang（glslangValidator），装在工具容器里 | 电脑上检查、优化着色器，编译本项目自己的着色器 | Apache-2.0；glslang 为多种宽松许可（见它的 `LICENSE.txt`） |
-| hactool、nsz 5.0.0 | 电脑上解开和合并游戏文件，作为独立工具运行 | ISC；nsz 为 GPL-3.0（仅作为独立程序调用，不链接、不分发） |
+| hactool、nsz 5.0.0 | 电脑上解开和合并游戏文件，作为独立工具运行 | hactool 为 ISC；nsz 为 MIT，版权 2019 Nico Bosshard and Blake Warner（只在电脑上运行，不进应用） |
 | capstone 5.0.9、lz4 4.4.5、cryptography 50.0.2 | 电脑上容器里的改写和解包工具 | BSD 3-Clause、BSD 3-Clause、Apache-2.0 / BSD |
 
 ---
@@ -101,5 +101,5 @@ Every third-party part compiled into the app's native library (`libtotk_ohos.so`
 | Ryujinx shader compiler (totk-android's `vendor/ryujinx`, through its `totk_xlate`, built in the .NET SDK container) | Shader translation on the PC | MIT |
 | SPIRV-Cross | Shader seed generation on the PC | Apache-2.0 |
 | SPIRV-Tools (spirv-val, spirv-opt) and glslang (glslangValidator), in the tools container | Checking and optimizing shaders, compiling this project's own shaders | Apache-2.0; glslang: several permissive licenses (its `LICENSE.txt`) |
-| hactool, nsz 5.0.0 | Unpacking and merging the game files on the PC, run as separate tools | ISC; nsz is GPL-3.0 (run only as a separate program, not linked or distributed) |
+| hactool, nsz 5.0.0 | Unpacking and merging the game files on the PC, run as separate tools | hactool: ISC; nsz: MIT, copyright 2019 Nico Bosshard and Blake Warner (run only on the PC, not in the app) |
 | capstone 5.0.9, lz4 4.4.5, cryptography 50.0.2 | Rewrite and unpacking tools in the PC containers | BSD 3-Clause, BSD 3-Clause, Apache-2.0 / BSD |

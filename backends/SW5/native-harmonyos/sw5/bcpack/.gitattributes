@@ -1,0 +1,8 @@
+# LF on every checkout (core.autocrlf=true included): build_libbcx.sh and the patch run in Linux containers
+*.sh text eol=lf
+*.patch text eol=lf
+*.map text eol=lf
+*.py text eol=lf
+*.c text eol=lf
+*.h text eol=lf
+*.md text eol=lf

@@ -1,0 +1,78 @@
+{
+  "title": "01007E3006DDA000",
+  "name": "Kirby Star Allies",
+  "version": "v327680",
+  "display_version": "4.0.0",
+  "sdk": "4.4.1",
+  "note": "Recorded from the card image 1G+1U (base + 4.0.0 update) by native-harmonyos/ksa/inspect_xci_ksa.py and merge_ksa.sh. The code is the build nxnative lists as 4.0.0a (v393216): same build IDs.",
+  "program_nca": {
+    "base": "2b99aff18a04ce089947f14249959655.nca",
+    "update": "12e5c4387deb1ee26c6deca6ea3c4b3d.nca"
+  },
+  "exefs_sha256": {
+    "main": "dab90c5c9c19c73c3e20736b55e9337ef8c9df753a326235b0898571b0034f7c",
+    "main.npdm": "5bc0893f49a0e1ef8481baf51f81b82c533a6eac2b46ca363e2ffff76462d83c",
+    "rtld": "2cfa67cd7d8a23a013802428e93af6bc4d686a7b6feff85218e23076dfa45201",
+    "sdk": "a1304ee47493b0460187eade706d83b69cb743cdd65f4d12006aef5221c7a82c",
+    "subsdk0": "bd33212999e3d72a475d2f44bbbbdfd3f906445b78b54f81199fd1a56f3682a4"
+  },
+  "base_exefs_sha256": {
+    "main": "ed4a5c21fdfeed5bcc4352228693a184ec762015b4e19084614c48a68143b3fe",
+    "main.npdm": "d242ff64d15f176c5dba8970ebab40d53e2037c340b066fd0d79582a4d9a411e",
+    "rtld": "2cfa67cd7d8a23a013802428e93af6bc4d686a7b6feff85218e23076dfa45201",
+    "sdk": "a1304ee47493b0460187eade706d83b69cb743cdd65f4d12006aef5221c7a82c",
+    "subsdk0": "bd33212999e3d72a475d2f44bbbbdfd3f906445b78b54f81199fd1a56f3682a4"
+  },
+  "build_id": {
+    "main": "d55608916fa56c184f2a8fe80da0427c",
+    "rtld": "d33817c0c763d8faf97d9a6534c19db2",
+    "sdk": "af7348498c7759b0f3f0396a8a36014c",
+    "subsdk0": "a4604a0a8b8af7ae0eac1add42a8b978"
+  },
+  "npdm": {
+    "address_space": "39-bit",
+    "system_resource_size": 0,
+    "main_thread_priority": 44,
+    "main_thread_core": 0,
+    "main_thread_stack_size": 1048576,
+    "program_id": "01007E3006DDA000"
+  },
+  "romfs": {
+    "romfs_size": 4041792076,
+    "romfs_sha256": "60a3f3d75e8cb93b6e6cf3c66848baa9fd400ff06594be199b8f995fe94364e3",
+    "files": 5961
+  },
+  "rewritten_sha256": {
+    "main.patched.bin": "2cbc8b6e5402dc47436778796be870db1717c707eadca39c963e2a781505292d",
+    "subsdk0.patched.bin": "55a70a57b319e2746412e31e6c6424f80163eb91c6ce24ba12675706558e9c6c",
+    "sdk.patched.bin": "41ce5fba16b819156b584b0d96885c153b942b70b1e18a256301e230ae18fe2c"
+  },
+  "modules": [
+    "main",
+    "subsdk0",
+    "sdk"
+  ],
+  "image": {
+    "main": {
+      "text": 3326352,
+      "rodata": 1846000,
+      "data": 327200,
+      "bss": 102880,
+      "size": 5607424
+    },
+    "subsdk0": {
+      "text": 3186728,
+      "rodata": 2593288,
+      "data": 265128,
+      "bss": 1180760,
+      "size": 7233536
+    },
+    "sdk": {
+      "text": 4253872,
+      "rodata": 5448197,
+      "data": 395104,
+      "bss": 944288,
+      "size": 11046912
+    }
+  }
+}
