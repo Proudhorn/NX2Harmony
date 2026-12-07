@@ -1,0 +1,20 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "暗黑破坏神3 原生运行"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "暗黑破坏神3"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "暗黑破坏神3"
+    },
+    {
+      "name": "app_name",
+      "value": "暗黑破坏神3"
+    }
+  ]
+}

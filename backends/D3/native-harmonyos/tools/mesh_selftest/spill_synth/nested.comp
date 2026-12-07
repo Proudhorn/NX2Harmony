@@ -1,0 +1,22 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+// Mario Kart World's F1 shape (P2-spill-impl.md 3, 5.4): "if (gid >= count) return;" and then the one barrier inside a
+// selection in a uniform loop. vk_shader.c spirv_barrier_safe_returns leaves it (-1); Maleoon hangs on it (R6, T4).
+// Informational on lavapipe (spill_diff.py runs it with a time limit): does the CPU driver run it at all?
+#include "common.glsl"
+void main() {
+    spill_begin();
+    uint t = gl_LocalInvocationID.x, g = gid();
+    if (g >= c0.p.x) return;
+    uint cell = t * SLOT;
+    for (uint k = 0u; k < 12u; k++) SM(cell + k) = hash(g * 12u + k);
+    for (uint r = 0u; r < c0.p.y; r++) {
+        if (c0.p.z != 0x12345u) {
+            BARRIER();
+            uint parent = inp(g + r) & 63u;
+            uint pg = g - t + parent, v = pg < c0.p.x ? SM(parent * SLOT + (r % 12u)) : 7u;   // a parent that returned: not read
+            SM(cell + ((r + 6u) % 12u)) = v * 5u + r;   // not the word read this round: no race of its own
+        }
+    }
+    o.w[g * 4u] = SM(cell); o.w[g * 4u + 1u] = SM(cell + 5u); o.w[g * 4u + 2u] = SM(cell + 11u); o.w[g * 4u + 3u] = g;
+}

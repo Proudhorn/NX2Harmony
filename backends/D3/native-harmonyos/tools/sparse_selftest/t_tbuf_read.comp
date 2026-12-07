@@ -1,0 +1,26 @@
+#version 450
+// T14.3 (t_tbuf_fmt.c): one texel buffer read as the class this module declares (-DCLS_F float, -DCLS_U uint, -DCLS_I
+// sint; -DVEC4: four channels), every word written back as its bits: o[i] = the bits of texel i (x, or x y z w).
+layout(local_size_x = 64) in;
+#if defined(CLS_F)
+layout(set = 0, binding = 0) uniform samplerBuffer t;
+#define BITS(v) floatBitsToUint(v)
+#elif defined(CLS_U)
+layout(set = 0, binding = 0) uniform usamplerBuffer t;
+#define BITS(v) (v)
+#else
+layout(set = 0, binding = 0) uniform isamplerBuffer t;
+#define BITS(v) uvec4(v)
+#endif
+layout(std430, set = 0, binding = 1) writeonly buffer Out { uint o[]; };
+layout(push_constant) uniform P { uint n; } p;
+void main() {
+    uint i = gl_GlobalInvocationID.x;
+    if (i >= p.n) return;
+#ifdef VEC4
+    uvec4 b = BITS(texelFetch(t, int(i)));
+    o[4u * i] = b.x; o[4u * i + 1u] = b.y; o[4u * i + 2u] = b.z; o[4u * i + 3u] = b.w;
+#else
+    o[i] = BITS(texelFetch(t, int(i))).x;
+#endif
+}

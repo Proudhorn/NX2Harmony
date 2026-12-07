@@ -1,0 +1,24 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+// Barrier-blocked sharing (Mario Kart World's F1 family without its early return: a cell of 12 words a thread, rounds of
+// "barrier, read the parent's cell, compute, barrier, write the own cell"); every thread first fills its whole slot.
+#include "common.glsl"
+void main() {
+    spill_begin();
+    uint t = gl_LocalInvocationID.x, g = gid();
+    uint cell = t * SLOT;
+    for (uint k = 0u; k < SLOT; k++) SM(cell + k) = hash(g * 13u + k) ^ inp(k + t);
+    uint rounds = c0.p.y;
+    for (uint r = 0u; r < rounds; r++) {
+        BARRIER();
+        uint parent = inp(g + r * 17u) & 63u;      // another thread of the workgroup (read from a buffer, as F1's parent index)
+        uint m[12];
+        for (uint k = 0u; k < 12u; k++) m[k] = SM(parent * SLOT + k) * 3u + SM(cell + ((k + r) % 12u));
+        BARRIER();
+        for (uint k = 0u; k < 12u; k++) SM(cell + k) = m[k] ^ r;
+    }
+    BARRIER();
+    uint acc = 0u;
+    for (uint k = 0u; k < SLOT; k += 7u) acc = acc * 33u + SM(((t + 1u) & 63u) * SLOT + k);
+    o.w[g * 4u] = acc; o.w[g * 4u + 1u] = SM(cell); o.w[g * 4u + 2u] = SM(cell + 11u); o.w[g * 4u + 3u] = SM(SIZE - 1u - t);
+}

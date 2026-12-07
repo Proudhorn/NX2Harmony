@@ -1,0 +1,68 @@
+# DevEco / hvigor
+/node_modules
+/oh_modules
+/local.properties
+/.idea
+**/build
+/.hvigor
+.cxx
+/.clangd
+/.clang-format
+/.clang-tidy
+**/.test
+/.appanalyzer
+__pycache__/
+*.pyc
+
+# game material and build output: never committed or published
+/prepared
+/artifacts
+# offline BC texture packs (native-harmonyos/sw5/bcpack): game-derived, never in git
+*.bcpack
+*.bcpack.tmp
+*.bcpack.sha256
+/inputs
+*.nup
+*.nsp
+*.xci
+*.nsz
+*.xcz
+prod.keys
+title.keys
+romfs.bin
+# unpacked game files: ExeFS (the extensionless main/sdk/subsdk* modules live under these folders), RomFS, fonts
+exefs/
+exefs-plain/
+romfs/
+*.nso
+*.npdm
+*.bfttf
+# raw screen recordings and GPU captures (only compressed mp4 < 5 MB go into docs/)
+*.raw
+*.rdc
+runtime-*.bin
+*.vkpack
+*.hap
+*.so
+*.a
+
+# rewritten game code packed into the app
+/entry/libs/
+
+# signing material and machine-local values
+/build-profile.json5
+/signing/
+*.p12
+*.p7b
+*.cer
+/native-harmonyos/local.ohos.ps1
+/native-harmonyos/local.ohos.ps1.*
+/native-harmonyos/local.ohos.env
+/native-harmonyos/local.ohos.env.*
+# Kirby: card-image pieces and control data (icons are game assets)
+*.nca
+*.nacp
+icon_*.dat
+
+# DevEco Studio API 26 local signing
+/.sign/

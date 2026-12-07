@@ -1,0 +1,4 @@
+{
+  global: bcx_*;
+  local: *;
+};

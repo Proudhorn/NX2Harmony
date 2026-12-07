@@ -1,0 +1,18 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+// Barrier reduction: each thread sums its slot into the slot's first word, then a tree over the 64 slots.
+#include "common.glsl"
+void main() {
+    spill_begin();
+    uint t = gl_LocalInvocationID.x, g = gid();
+    uint cell = t * SLOT, s = 0u;
+    for (uint k = 0u; k < SLOT; k++) { uint v = hash(g + k * 7919u) ^ inp(k); SM(cell + k) = v; s += v >> 4; }
+    BARRIER();
+    SM(cell) = s + SM(cell + SLOT - 1u);
+    for (uint stride = 32u; stride > 0u; stride >>= 1u) {
+        BARRIER();
+        if (t < stride) SM(cell) = SM(cell) + SM((t + stride) * SLOT) * (stride | 1u);
+    }
+    BARRIER();
+    o.w[g * 4u] = SM(0); o.w[g * 4u + 1u] = SM(cell); o.w[g * 4u + 2u] = s; o.w[g * 4u + 3u] = SM(cell + 1u);
+}

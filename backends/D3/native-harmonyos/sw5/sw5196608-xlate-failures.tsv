@@ -1,0 +1,37 @@
+# Samurai Warriors 5 1.03 (sw5196608): every default variant the full seed does not hold (sw5_seed.py --classify):
+# the translator failed on it, or spirv-val set the module aside. variant <TAB> stage <TAB> class <TAB> where <TAB> message
+# (the error and its line only). How each class is handled (a fallback class needs a sign-off in sw5196608-xlate-signoff.tsv):
+#   spirv-val:offset-not-constant: texel offset from a register on a sample (not a fetch or gather): no valid Vulkan form; the draw is skipped and requested; an offset-into-coordinates rewrite per sampler type would be a later translator edit
+#   spirv-val:txq-image-slot: a compute shader's size query (TXQ) on the handle in c[2]'s image table (+0x120 + 8 N; vk_reflect.py IMG_BASE) asks for a third component: TexSlot maps no image handle, so the type query answers 2D (the note "handle 48 (bank -1, slot -1)") and the translator extracts component 2 of a 2-vector (spirv-val "Vector access is out of bounds"). Set aside: the dispatch is skipped and requested, and a device fill fails the same way. Listed with the 24 of the same handle that stay in the seed in sw5196608-img-handle-cs.tsv; the fix proposed for P4 (track-p3.md section 9 item 5)
+#   spirv-val:other: a translator output spirv-val refuses for another reason: set aside, the draw skipped and requested; needs a sign-off
+#   xlate:exception: the translator throws: no module, the draw skipped and requested (the device fill fails the same); needs a sign-off
+0e53f7ce47715f68c73a35dcec691f235536811dbc30b3adf06c2cc715015c50-b7530f698e76	cs	spirv-val:txq-image-slot	spirv-val	spirv-val error: line 545: Vector access is out of bounds
+1bc3d9da2ccea7cf44cf489e9a44692477a2acc3de363dfc9441fcd7729b5559-b7530f698e76	cs	spirv-val:txq-image-slot	spirv-val	spirv-val error: line 3176: Vector access is out of bounds
+1dc0d557d0d2b4c75897e630732c25ebbbb9b93d74e2871a2a1eef4ee13dcd64-b7530f698e76	cs	spirv-val:txq-image-slot	spirv-val	spirv-val error: line 2929: Vector access is out of bounds
+35adb75ec4401fe9005f14fb58150e01362e86ba5691fffa059be44359a359b2-b7530f698e76	cs	spirv-val:txq-image-slot	spirv-val	spirv-val error: line 174: Vector access is out of bounds
+459f6026503d897b0bbc117f9d9cae202d8ee2bc555b47a0e7d783d5344771a9-b7530f698e76	cs	spirv-val:txq-image-slot	spirv-val	spirv-val error: line 3847: Vector access is out of bounds
+46f5a7e7c57ce78b80e9a68def121a6565e279b03ed6bc766b207175348007e7-b7530f698e76	cs	spirv-val:txq-image-slot	spirv-val	spirv-val error: line 3236: Vector access is out of bounds
+4e5cb593d355e1cbb9b584a1b8a94d8799ea687d42f92d5f85535b39f2c5f561-b7530f698e76	cs	spirv-val:txq-image-slot	spirv-val	spirv-val error: line 301: Vector access is out of bounds
+6ccd3e5c68eb66ad92d6f2ae6f6223890723dc7f10d8a04c8456fcd7003165ce-b7530f698e76	cs	spirv-val:txq-image-slot	spirv-val	spirv-val error: line 2704: Vector access is out of bounds
+7ba88bc358130831f8c97941abc3d170a18a942b66257ecde48850d0674a8ae3-b7530f698e76	cs	spirv-val:txq-image-slot	spirv-val	spirv-val error: line 2968: Vector access is out of bounds
+7d65850be625446abcc72ec329d7310381552dd4f62d8c81a2a61853d25bdf52-b7530f698e76	cs	spirv-val:txq-image-slot	spirv-val	spirv-val error: line 545: Vector access is out of bounds
+9226ecfe9d29bedd6c7579694642d0406b481cbbbb761c28348dbb42ac539287-b7530f698e76	cs	spirv-val:txq-image-slot	spirv-val	spirv-val error: line 301: Vector access is out of bounds
+967d364f8ce7f6d6ce326ea309905d52b65dee5474de1522186fa80762ffb0ec-b7530f698e76	cs	spirv-val:txq-image-slot	spirv-val	spirv-val error: line 301: Vector access is out of bounds
+a1ede690b6a6ce22022d292373c63d1ce3ac60ae508a07ff9045707cd2bc6612-b7530f698e76	cs	spirv-val:txq-image-slot	spirv-val	spirv-val error: line 174: Vector access is out of bounds
+a23b50374d9e32972a19ca237235968d61ab9a92f0c1bfb282fe386d94089ba0-b7530f698e76	cs	spirv-val:txq-image-slot	spirv-val	spirv-val error: line 174: Vector access is out of bounds
+a9c53b01aafe1d5a83ceb770d4a6e1ccd11b23bea80ee4957e5a599fb34b0ea9-b7530f698e76	cs	spirv-val:txq-image-slot	spirv-val	spirv-val error: line 301: Vector access is out of bounds
+adf4d96fdfa69c2118072c95c32c68e3f7175e9444d0ee230e9872a8fcab2bca-b7530f698e76	cs	spirv-val:txq-image-slot	spirv-val	spirv-val error: line 174: Vector access is out of bounds
+b81a9006cc1a20fc5591ffdbd1bd027c35112d0949a4cfab0fbf4ea59b428042-b7530f698e76	cs	spirv-val:txq-image-slot	spirv-val	spirv-val error: line 174: Vector access is out of bounds
+b922186844647b8e089b8a0bb5e45b574a50d338840d9adcd0bd607bdfeb5bc2-b7530f698e76	cs	spirv-val:txq-image-slot	spirv-val	spirv-val error: line 3445: Vector access is out of bounds
+ce362d886a5bb32fa7a914fb7bb488daa5ae9bb4dc14c3a7ec763b456753d421-b7530f698e76	cs	spirv-val:txq-image-slot	spirv-val	spirv-val error: line 174: Vector access is out of bounds
+d07675dbe49d2b86c40040da876215144b7e75208c0c3240b892a96549693b44-b7530f698e76	cs	spirv-val:txq-image-slot	spirv-val	spirv-val error: line 301: Vector access is out of bounds
+d461218078497349812e86ae0fdc2e6a0d6c1615f8a7df66753e907851d67b1b-b7530f698e76	cs	spirv-val:txq-image-slot	spirv-val	spirv-val error: line 174: Vector access is out of bounds
+d52903303ad00f9a1829b55927885f3ea98ce1e07f99cdf8b5804d086a758bcc-b7530f698e76	cs	spirv-val:txq-image-slot	spirv-val	spirv-val error: line 545: Vector access is out of bounds
+d78e202afc7394519120f48b543af96944b826143e730bc1c1e41cf71ee61c5c-b7530f698e76	cs	spirv-val:txq-image-slot	spirv-val	spirv-val error: line 545: Vector access is out of bounds
+dc8356e36e872caa8c60926e060889c6ab70d49548a6a3ddca865ebb86c64afd-b7530f698e76	cs	spirv-val:txq-image-slot	spirv-val	spirv-val error: line 545: Vector access is out of bounds
+e07623323a9e59b0031ca6ea6c358df8f9f1a19080af667bb32862b98790e72f-b7530f698e76	cs	spirv-val:txq-image-slot	spirv-val	spirv-val error: line 174: Vector access is out of bounds
+e51f70009dccbc25d727340b812c2719f8225399ca92d4c098fdc275ed1079d4-b7530f698e76	cs	spirv-val:txq-image-slot	spirv-val	spirv-val error: line 3689: Vector access is out of bounds
+ea5a66db86ee856b89491818c11154132dcec82a14e76d39e62ebf312e4cb7ba-b7530f698e76	cs	spirv-val:txq-image-slot	spirv-val	spirv-val error: line 174: Vector access is out of bounds
+eae9c36b02b20e36901de354c5a4c3572c0db3ba592fcd24d1ba7cbf4e405b5b-b7530f698e76	cs	spirv-val:txq-image-slot	spirv-val	spirv-val error: line 174: Vector access is out of bounds
+f6f308cba7a9d7c15c5f4cb90ca6f24bbb103a56324c8f766462d3de5fc2eb80-b7530f698e76	cs	spirv-val:txq-image-slot	spirv-val	spirv-val error: line 2675: Vector access is out of bounds
+fb2d64ddc5d408a097642bc637c7a982af50d162d67232cc5ba215ca27d6d40f-b7530f698e76	cs	spirv-val:txq-image-slot	spirv-val	spirv-val error: line 3339: Vector access is out of bounds

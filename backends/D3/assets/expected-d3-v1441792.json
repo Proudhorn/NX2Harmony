@@ -1,0 +1,40 @@
+{
+  "game": "Diablo III: Eternal Collection",
+  "title_id": "01001B300B9BE000",
+  "update_title_id": "01001B300B9BE800",
+  "version": "v1441792",
+  "display_version": "2.7.7.92380",
+  "sdk": "8.2.0",
+  "modules": [
+    "main",
+    "sdk"
+  ],
+  "exefs_sha256": {
+    "main": "7f3910c7a15d4bc053cdc8204f1abcac526c57f205c584d1d97779a1a10a98c3",
+    "sdk": "21e08d575abd8cb08ba1ab3be3fa92c02a1384428f161e8e88eb578e897f2c0b"
+  },
+  "build_id": {
+    "main": "2607a74f5df7754cc0357b5df7e49693",
+    "sdk": "3ae34e689d7a35f13cbf42bfd672af8b"
+  },
+  "image": {
+    "main": {
+      "text": 13052816,
+      "rodata": 4344260,
+      "data": 805396,
+      "bss": 9737708,
+      "size": 27942912
+    },
+    "sdk": {
+      "text": 5507408,
+      "rodata": 6917288,
+      "data": 401392,
+      "bss": 782352,
+      "size": 13611008
+    }
+  },
+  "rewritten_sha256": {
+    "main.patched.bin": "3d8df7cf3f9526d0379f93eaea1b50f7c53a61a7d0d4e4453a0462a41f124a7a",
+    "sdk.patched.bin": "3355e7e15349f04eceeebe07fece2df8b6d2c5e44e95c4738623c554faffe5c0"
+  }
+}

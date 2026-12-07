@@ -1,0 +1,25 @@
+#version 450
+// Samurai Warriors 5 (docs/DESIGN-SW5.md 5.14, P1b): the records of NVN's DrawArraysIndirect / MultiDrawArraysIndirectCount
+// with primitive QUADS, which KTGL's GPU-driven effects write with compute kernels earlier in the frame, converted into
+// VkDrawIndexedIndirectCommand records that index the shared quad index buffer (vk_draw.c quad_indices: quad q is
+// {4q, 4q+1, 4q+2, 4q, 4q+2, 4q+3}) with the first vertex as the vertex offset (overlay android/gfx/vk_quad_xp.h, which
+// embeds this kernel as sw5_quad_xp_spv.h; nxnative's ixc_arrays does the same for Metal, dm/gfx/msl/ixc.metal).
+//   record i at src.w[src_w + i * stride_w]: {count, instances, first, base instance} (NVN, = VkDrawIndirectCommand)
+//   arguments i at dst.w[5 * i]:              {min(count / 4, quads) * 6, instances, 0, first, base instance}
+// A count that is not a multiple of 4 draws its whole quads only (the trailing vertices are dropped, as the direct quad
+// draw does); a count below 4 draws nothing. quads: the quads the shared index buffer holds (count / 4 is taken against
+// it before the multiplication, so no count wraps around 32 bits). One invocation per record; n records.
+layout(local_size_x = 64) in;
+layout(std430, set = 0, binding = 0) readonly buffer Records { uint w[]; } src;
+layout(std430, set = 0, binding = 1) writeonly buffer Arguments { uint w[]; } dst;
+layout(push_constant) uniform P { uint n, stride_w, src_w, quads; } p;
+void main() {
+    uint i = gl_GlobalInvocationID.x;
+    if (i >= p.n) return;
+    uint s = p.src_w + i * p.stride_w, d = 5u * i;
+    dst.w[d] = min(src.w[s] / 4u, p.quads) * 6u;
+    dst.w[d + 1u] = src.w[s + 1u];
+    dst.w[d + 2u] = 0u;
+    dst.w[d + 3u] = src.w[s + 2u];
+    dst.w[d + 4u] = src.w[s + 3u];
+}
