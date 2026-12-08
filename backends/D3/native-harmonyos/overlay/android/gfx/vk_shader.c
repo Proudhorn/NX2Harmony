@@ -1488,7 +1488,7 @@ typedef struct { uint64_t key[5]; prog_t *p; } sw5_comp;
 static sw5_comp *g_comp; static size_t g_capcomp, g_ncomp;   /* open addressing, capacity a power of two, load <= 1/2 */
 static pthread_mutex_t g_comp_mu = PTHREAD_MUTEX_INITIALIZER;
 static int stage_entry(const prog_t *p, int st) {   /* the index of p's shader data for NVN stage st; -1: none */
-    if (!p) return -1;
+    if (!p || p->magic != MAGIC('P', 'R', 'O', 'G') || !p->serial) return -1;
     for (unsigned i = 0; i < p->nstage && i < 6; i++) {
         const uint8_t *c = p->sd[i].control;
         if (c && p->sd[i].data && ctl_nvn_stage(c, (const uint8_t *)(uintptr_t)p->sd[i].data) == st) return (int)i;
@@ -1501,16 +1501,22 @@ static size_t comp_slot(const uint64_t key[5], size_t cap) {
     return (size_t)(h & (cap - 1));
 }
 const prog_t *vk_prog_bind_stages(const prog_t *const bst[5]) {
+    const prog_t *live[5];
     const prog_t *v = NULL; int same = 1;
-    for (int st = 0; st < 5; st++) if (bst[st]) { if (!v) v = bst[st]; else if (bst[st] != v) same = 0; }
+    for (int st = 0; st < 5; st++) {
+        const prog_t *q = bst[st];
+        if (q && (q->magic != MAGIC('P', 'R', 'O', 'G') || !q->serial)) q = NULL;
+        live[st] = q;
+        if (q) { if (!v) v = q; else if (q != v) same = 0; }
+    }
     if (!v) return NULL;
     if (same) {   /* one program: the effective one unless it has a graphics stage not bound to it */
         int extra = 0;
-        for (int st = 0; st < 5; st++) if (!bst[st] && stage_entry(v, st) >= 0) extra = 1;
+        for (int st = 0; st < 5; st++) if (!live[st] && stage_entry(v, st) >= 0) extra = 1;
         if (!extra) return v;
     }
     uint64_t key[5];
-    for (int st = 0; st < 5; st++) key[st] = bst[st] ? bst[st]->serial : 0;
+    for (int st = 0; st < 5; st++) key[st] = live[st] ? live[st]->serial : 0;
     pthread_mutex_lock(&g_comp_mu);
     if (g_capcomp) for (size_t i = comp_slot(key, g_capcomp); g_comp[i].p; i = (i + 1) & (g_capcomp - 1))
         if (!memcmp(g_comp[i].key, key, sizeof key)) { prog_t *p = g_comp[i].p; pthread_mutex_unlock(&g_comp_mu); return p; }
@@ -1523,7 +1529,7 @@ const prog_t *vk_prog_bind_stages(const prog_t *const bst[5]) {
     }
     prog_t *p = calloc(1, sizeof *p);
     p->magic = v->magic;
-    for (int st = 0; st < 5; st++) { int e = stage_entry(bst[st], st); if (e >= 0 && p->nstage < 6) p->sd[p->nstage++] = bst[st]->sd[e]; }
+    for (int st = 0; st < 5; st++) { int e = stage_entry(live[st], st); if (e >= 0 && p->nstage < 6) p->sd[p->nstage++] = live[st]->sd[e]; }
     p->serial = nvn_new_serial();
     size_t i = comp_slot(key, g_capcomp); while (g_comp[i].p) i = (i + 1) & (g_capcomp - 1);
     memcpy(g_comp[i].key, key, sizeof key); g_comp[i].p = p; g_ncomp++;
@@ -1559,7 +1565,16 @@ void vk_prog_prepare(const prog_t *p) {
         }
     }
 }
-void mtl_prog_release(prog_t *p) { if (!p->serial) return; pthread_mutex_lock(&g_progs_mu); nvn_hm_del(&g_progs, &p->serial); pthread_mutex_unlock(&g_progs_mu); }   /* the vk_prog leaks a little; programs are few */
+void mtl_prog_release(prog_t *p) {
+    if (!p) return;
+    vk_draw_prog_release(p);   /* drop stale pointers from S.bst / S.prog / S.cprog before guest frees p or sw5_ctl frees control copies */
+    if (!p->serial) return;
+    vk_rec_lock();
+    unsigned h = (unsigned)(p->serial % PROGC_N);
+    if (g_progc[h].serial == p->serial) { g_progc[h].serial = 0; g_progc[h].pr = NULL; }
+    vk_rec_unlock();
+    pthread_mutex_lock(&g_progs_mu); nvn_hm_del(&g_progs, &p->serial); pthread_mutex_unlock(&g_progs_mu);
+}   /* the vk_prog leaks a little; programs are few */
 #ifdef TOTK_OHOS
 /* The transform feedback capture variant of the program's vertex shader, and the four buffer strides (0: unused);
    NULL when the program's control section names no feedback layout (vk_tf.inc). Recording thread. */

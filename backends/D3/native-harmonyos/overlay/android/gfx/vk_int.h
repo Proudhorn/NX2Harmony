@@ -841,6 +841,7 @@ int vk_prog_resolve(const prog_t *p, vk_shader *out[6]);
 /* SW5/D3: the effective graphics program of a per-stage binding (vk_shader.c; nxnative dm/gfx/nvn/nvn_mtl.m bind_stages, MIT) */
 const prog_t *vk_prog_bind_stages(const prog_t *const bst[5]);
 #endif
+void vk_draw_prog_release(const prog_t *p);   /* clear stale bound prog_t pointers in S before guest finalizes/frees it */
 int vk_prog_resolve_stages(const prog_t *p, vk_shader *out[6], unsigned stages);   /* only the stages of the mask (vk_draw.c mesh_dispatch: the task and mesh kernels) */
 void vk_stage_sig_invalidate(unsigned stages);   /* recording-thread state writes: one bit per NVN stage */
 void vk_prog_prepare(const prog_t *p); /* bind-time compute compilation, no variant selection or graphics seed IO */

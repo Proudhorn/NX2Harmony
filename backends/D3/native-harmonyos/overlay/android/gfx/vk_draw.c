@@ -165,6 +165,21 @@ static void state_reset(void) {
 }
 static void pso_life_init(void);
 static void state_init(void) { static int done; if (!done) { done = 1; pso_life_init(); state_reset(); } }
+void vk_draw_prog_release(const prog_t *p) {
+    if (!p) return;
+    vk_rec_lock();
+    int hit = 0;
+    if (S.prog == p) { S.prog = NULL; hit = 1; }
+    if (S.cprog == p) { S.cprog = NULL; }
+#if defined(TOTK_GAME_SW5) || defined(TOTK_GAME_D3)
+    for (int st = 0; st < 5; st++) {
+        if (S.bst[st] == p) { S.bst[st] = NULL; hit = 1; }
+    }
+    if (hit) { S.prog = NULL; S.fs_unbound = 0; }
+#endif
+    if (hit) g_pipe_dirty = 1;
+    vk_rec_unlock();
+}
 
 /* ---------- render passes ---------- */
 static struct {
@@ -4952,7 +4967,8 @@ static void pipe_predict_maybe(const uint8_t *next) {
             case OP_BIND_PROGRAM: {   /* as the replay: per stage (vk_prog_bind_stages); a compute-only bind leaves the graphics program */
                 PP_NEED(p_bind_program); const p_bind_program *b = a;
                 if (b->stages && !(b->stages & ~NVN_SHADER_STAGE_COMPUTE_BIT)) break;
-                for (int st = 0; st < 5; st++) if (b->stages >> st & 1) predicted.bst[st] = b->prog;
+                const prog_t *bp = (b->prog && b->prog->magic == MAGIC('P', 'R', 'O', 'G')) ? b->prog : NULL;
+                for (int st = 0; st < 5; st++) if (b->stages >> st & 1) predicted.bst[st] = bp;
                 predicted.prog = vk_prog_bind_stages(predicted.bst); predicted.fs_unbound = predicted.bst[0] && !predicted.bst[1];
                 break; }
 #else
@@ -9999,7 +10015,8 @@ void vk_draw_exec(uint32_t op, const void *a) {
 #if defined(TOTK_GAME_SW5) || defined(TOTK_GAME_D3)
             {   /* per stage, as NVN (vk_shader.c vk_prog_bind_stages): the stages in the mask take this program, NULL unbinds
                    them, the others stay; the effective program is the one program bound or a composite of the stages */
-                for (int st = 0; st < 5; st++) if (b->stages >> st & 1) S.bst[st] = b->prog;
+                const prog_t *bp = (b->prog && b->prog->magic == MAGIC('P', 'R', 'O', 'G')) ? b->prog : NULL;
+                for (int st = 0; st < 5; st++) if (b->stages >> st & 1) S.bst[st] = bp;
                 const prog_t *np = vk_prog_bind_stages(S.bst);
                 int fsu = S.bst[0] && !S.bst[1];   /* a vertex stage without a fragment one: drawn without a fragment shader */
                 if (np != S.prog || fsu != S.fs_unbound) {
